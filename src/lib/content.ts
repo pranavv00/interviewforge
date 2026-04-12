@@ -142,7 +142,6 @@ const LEARNING_ORDER: Record<string, number> = {
   'stl': 44,
   'memory-management': 45,
   'oops': 46,
-  'advanced': 47,
   'collections': 48,
   'exceptions': 49,
   'concurrency': 50,
