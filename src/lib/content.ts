@@ -46,8 +46,7 @@ export const getCurriculum = cache((dir: string): Curriculum | null => {
   const categories: Curriculum['categories'] = [];
   let currentCategory: { title: string; items: ContentNode[] } | null = null;
 
-  const lines = body.split('\n');
-  lines.forEach(line => {
+  for (const line of lines) {
     // Check for headers (Category) - robust match for ## Category Name
     const headerMatch = line.match(/^##\s+(.+)$/);
     if (headerMatch) {
@@ -65,7 +64,7 @@ export const getCurriculum = cache((dir: string): Curriculum | null => {
         title: cleanTitle || rawTitle,
         items: []
       };
-      return;
+      continue;
     }
 
     // Check for links (Items) - robust match for - [Title](path)
@@ -85,9 +84,9 @@ export const getCurriculum = cache((dir: string): Curriculum | null => {
         path: fullItemPath,
       });
     }
-  });
+  }
 
-  if (currentCategory && currentCategory.items.length > 0) {
+  if (currentCategory && currentCategory.items && currentCategory.items.length > 0) {
     categories.push(currentCategory);
   }
 
