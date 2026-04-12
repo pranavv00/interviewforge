@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  
+  --color-brand: #3b82f6;
+  --color-brand-muted: #1e3a8a;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-surface: #0a0a0a;
+  --color-surface-hover: #141414;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --secondary: #a1a1aa;
+  --card: #111111;
+  --border: #1f1f1f;
+  --accent: #3b82f6;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.015em;
+  position: relative;
+}
+
+
+
+/* Premium SaaS UI Components */
+.glass {
+  background: rgba(17, 17, 17, 0.6);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.shadow-premium {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05),
+              0 24px 48px -12px rgba(0, 0, 0, 0.6);
+}
+
+.surface-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  position: relative;
+}
+
+/* The Glint: Premium Inner Border Effect */
+.glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, transparent 40%, transparent 60%, rgba(255, 255, 255, 0.05) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Premium Typography for Markdown */
+.prose {
+  @apply text-neutral-400 leading-relaxed text-[16px];
+}
+
+.prose h1 {
+  @apply text-white text-5xl font-black mt-16 mb-8 tracking-tighter leading-tight;
+}
+
+.prose h2 {
+  @apply text-white text-3xl font-black mt-16 mb-6 tracking-tight border-none;
+}
+
+.prose h3 {
+  @apply text-white text-xl font-bold mt-10 mb-4 tracking-tight;
+}
+
+.prose p {
+  @apply mb-6;
+}
+
+.prose ul, .prose ol {
+  @apply mb-8 ml-6 list-outside space-y-3;
+}
+
+.prose li {
+  @apply pl-2;
+}
+
+.prose code {
+  @apply bg-white/5 text-blue-400 px-1.5 py-0.5 rounded-md text-[0.9em] font-mono border border-white/5;
+}
+
+.prose pre {
+  @apply bg-[#080808] p-6 rounded-2xl border border-white/8 my-10 overflow-x-auto shadow-2xl;
+}
+
+.prose pre code {
+  @apply bg-transparent p-0 border-none text-[0.875rem] leading-relaxed;
+}
+
+.prose a {
+  @apply text-blue-500 hover:text-blue-400 font-medium transition-colors;
+}
+
+.prose blockquote {
+  @apply border-l-2 border-neutral-700 pl-6 italic text-neutral-500 my-10 text-lg;
+}
+
+.prose hr {
+  @apply border-white/5 my-12;
+}
+
+.prose table {
+  @apply w-full border-collapse my-10 rounded-xl overflow-hidden;
+  background: rgba(17, 17, 17, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+}
+
+.prose th {
+  @apply text-left bg-white/3 border-b border-white/5 px-4 py-3 font-bold text-white text-sm uppercase tracking-widest;
+}
+
+.prose td {
+  @apply border-b border-white/5 px-4 py-3 text-neutral-400 text-sm;
+}
+
+/* Custom Scrollbar - Minimal & Stealth */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-neutral-800 rounded-full hover:bg-neutral-700 transition-colors;
+}
+
+/* Animations */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Alerts and Highlights */
+.prose .alert {
+  @apply p-6 rounded-2xl border my-8 flex gap-4;
+}
+
+.prose .alert-note {
+  @apply bg-blue-500/5 border-blue-500/20 text-blue-200;
 }
