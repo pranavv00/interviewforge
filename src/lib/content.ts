@@ -45,7 +45,7 @@ export const getCurriculum = cache((dir: string): Curriculum | null => {
 
   const categories: Curriculum['categories'] = [];
   let currentCategory: { title: string; items: ContentNode[] } | null = null;
-
+  const lines = body.split('\n');
   for (const line of lines) {
     // Check for headers (Category) - robust match for ## Category Name
     const headerMatch = line.match(/^##\s+(.+)$/);
