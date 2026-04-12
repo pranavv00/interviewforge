@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Silkscreen } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import { getAllContent } from "@/lib/content";
+import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -100,6 +101,7 @@ export default function RootLayout({
         >
           {children}
         </ClientLayout>
+        <Analytics />
       </body>
     </html>
   );
