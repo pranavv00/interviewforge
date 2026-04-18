@@ -3,7 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import { cache } from 'react';
 
-const CONTENT_PATH = process.cwd();
+const CONTENT_PATH = path.resolve(process.cwd());
 
 // Global persistent cache for the build process
 const contentCache = new Map<string, ContentNode[]>();
@@ -29,7 +29,7 @@ export interface Curriculum {
 }
 
 export const getCurriculum = cache((dir: string): Curriculum | null => {
-  const fullPath = path.join(CONTENT_PATH, dir);
+  const fullPath = path.resolve(CONTENT_PATH, dir);
   if (!fs.existsSync(fullPath)) return null;
 
   const readmePath = fs.existsSync(path.join(fullPath, 'README.md')) 
@@ -153,7 +153,7 @@ const LEARNING_ORDER: Record<string, number> = {
 };
 
 export const getAllContent = cache((dir: string): ContentNode[] => {
-  const fullPath = path.join(CONTENT_PATH, dir);
+  const fullPath = path.resolve(CONTENT_PATH, dir);
   if (!fs.existsSync(fullPath)) return [];
 
   const items = fs.readdirSync(fullPath);
@@ -204,8 +204,10 @@ export const getAllContent = cache((dir: string): ContentNode[] => {
 });
 
 export function getFileContent(filePath: string) {
-  const fullPath = path.join(CONTENT_PATH, filePath);
-  if (!fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) return null;
+  const fullPath = path.resolve(CONTENT_PATH, filePath);
+  if (!fs.existsSync(fullPath)) return null;
+  const stats = fs.statSync(fullPath);
+  if (stats.isDirectory()) return null;
 
   const fileContent = fs.readFileSync(fullPath, 'utf-8');
   const { data, content } = matter(fileContent);

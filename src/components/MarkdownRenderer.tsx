@@ -28,8 +28,8 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
             const text = String(children);
             const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
             return (
-              <div className="mt-20 first:mt-0">
-                <h2 id={id} {...props}>{children}</h2>
+              <div className="mt-12 sm:mt-20 first:mt-0">
+                <h2 id={id} className="text-2xl sm:text-3xl lg:text-4xl" {...props}>{children}</h2>
                 {/* Optional Internal Ad Slot */}
               </div>
             );
@@ -43,12 +43,12 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           a({ node, href, children, ...props }: any) {
             const isYouTube = href?.includes('youtube.com/watch') || href?.includes('youtu.be/');
             if (isYouTube) {
-              const videoId = href.includes('v=') 
-                ? href.split('v=')[1]?.split('&')[0] 
+              const videoId = href.includes('v=')
+                ? href.split('v=')[1]?.split('&')[0]
                 : href.split('/').pop();
-              
+
               return (
-                <div className="my-12 aspect-video rounded-[32px] overflow-hidden border border-white/5 shadow-premium group relative">
+                <div className="my-8 sm:my-12 aspect-video rounded-[20px] sm:rounded-[32px] overflow-hidden border border-white/5 shadow-premium group relative">
                   <div className="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                   <iframe
                     src={`https://www.youtube.com/embed/${videoId}`}
@@ -64,8 +64,8 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           code({ node, inline, className, children, ...props }: any) {
             const match = /language-(\w+)/.exec(className || '');
             return !inline && match ? (
-              <div className="my-10 rounded-[28px] overflow-hidden border border-white/8 shadow-premium bg-[#080808] group">
-                <div className="bg-white/[0.03] px-6 py-3 text-[10px] font-black font-mono text-neutral-500 border-b border-white/5 flex justify-between items-center tracking-widest uppercase">
+              <div className="my-8 sm:my-10 rounded-[20px] sm:rounded-[28px] overflow-hidden border border-white/8 shadow-premium bg-[#080808] group mx-[-1rem] sm:mx-0">
+                <div className="bg-white/[0.03] px-5 sm:px-6 py-2.5 sm:py-3 text-[9px] sm:text-[10px] font-black font-mono text-neutral-500 border-b border-white/5 flex justify-between items-center tracking-widest uppercase">
                   <span className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                     {match[1]} Standard
@@ -80,11 +80,13 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
                   style={vscDarkPlus}
                   language={match[1]}
                   PreTag="div"
-                  customStyle={{ 
-                    margin: 0, 
-                    padding: '2rem', 
+                  customStyle={{
+                    margin: 0,
+                    padding: '1.25rem 1rem',
+                    sm: { padding: '2rem' },
                     background: 'transparent',
-                    fontSize: '14px',
+                    fontSize: '13px',
+                    sm: { fontSize: '14px' },
                     lineHeight: '1.7'
                   }}
                   {...props}
@@ -98,12 +100,19 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
               </code>
             );
           },
+          table({ children }: any) {
+            return (
+              <div className="table-wrapper">
+                <table>{children}</table>
+              </div>
+            );
+          },
           blockquote({ children }: any) {
             return (
-              <div className="my-12">
-                <blockquote className="p-8 rounded-[32px] bg-white/[0.02] border border-blue-500/10 italic text-neutral-400 text-lg relative overflow-hidden group">
+              <div className="my-8 sm:my-12 px-4 lg:px-0">
+                <blockquote className="p-6 sm:p-8 rounded-[24px] sm:rounded-[32px] bg-white/[0.02] border border-blue-500/10 italic text-neutral-400 text-base sm:text-lg relative overflow-hidden group">
                   <div className="absolute top-0 left-0 w-1 h-full bg-blue-500/20" />
-                  <Sparkles className="absolute top-4 right-4 w-6 h-6 text-blue-500/10 group-hover:text-blue-500/30 transition-colors" />
+                  <Sparkles className="absolute top-4 right-4 w-5 h-5 sm:w-6 sm:h-6 text-blue-500/10 group-hover:text-blue-500/30 transition-colors" />
                   {children}
                 </blockquote>
               </div>
@@ -113,7 +122,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
       >
         {contentWithAds}
       </ReactMarkdown>
-      
+
     </div>
   );
 }

@@ -3,14 +3,18 @@ import Link from "next/link";
 import { Code2, ChevronRight, FileText, Folder, Sparkles } from "lucide-react";
 import CurriculumView from "@/components/CurriculumView";
 import ModuleCard from "@/components/ModuleCard";
+import BackButton from "@/components/BackButton";
 
 export default function LanguagesIndex() {
   const curriculum = getCurriculum("languages");
   const fallbackItems = getAllContent("languages");
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <header className="py-20 text-center relative overflow-hidden">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="pt-8 sm:pt-12">
+        <BackButton href="/" label="Home" />
+      </div>
+      <header className="py-12 sm:py-20 text-center relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-emerald-600/10 blur-[120px] rounded-full -z-10" />
         
@@ -19,10 +23,10 @@ export default function LanguagesIndex() {
           Master the Syntax
         </div>
         
-        <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight">
+        <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight">
           Explore <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">Languages</span>
         </h1>
-        <p className="text-neutral-400 text-xl max-w-3xl mx-auto leading-relaxed">
+        <p className="text-neutral-400 text-lg sm:text-xl max-w-3xl mx-auto leading-relaxed px-4">
           Deep dives into modern programming languages. From core syntax to advanced memory management and JVM/V8 internals.
         </p>
       </header>

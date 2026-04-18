@@ -3,19 +3,20 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  FileText, 
-  ChevronRight, 
-  ChevronDown, 
+import {
+  FileText,
+  ChevronRight,
+  ChevronDown,
   BookOpen,
   Code2,
   Map,
   Zap,
   Layers,
+  Activity,
   Terminal,
-  Globe,
-  Activity
+  Globe
 } from "lucide-react";
+import Logo from "./Logo";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -37,11 +38,14 @@ interface SidebarProps {
   languagesItems: NavItem[];
   roadmapsItems: NavItem[];
   systemDesignItems: NavItem[];
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 import GlobalSearch from "./GlobalSearch";
+import { X } from "lucide-react";
 
-export default function Sidebar({ dsaItems, languagesItems, roadmapsItems, systemDesignItems }: SidebarProps) {
+export default function Sidebar({ dsaItems, languagesItems, roadmapsItems, systemDesignItems, isOpen = true, onClose }: SidebarProps) {
   const pathname = usePathname();
 
   const mainNav = [
@@ -53,24 +57,25 @@ export default function Sidebar({ dsaItems, languagesItems, roadmapsItems, syste
   ];
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-72 bg-[#0a0a0a] border-r border-[#1f1f1f] flex flex-col z-50 overflow-hidden shadow-2xl">
+    <aside className={cn(
+      "fixed left-0 top-0 h-screen w-72 bg-[#0a0a0a] border-r border-[#1f1f1f] flex flex-col z-50 overflow-hidden shadow-2xl transition-all duration-500 ease-[0.16,1,0.3,1]",
+      isOpen ? "translate-x-0 opacity-100" : "-translate-x-full opacity-0 lg:translate-x-0 lg:opacity-100"
+    )}>
       {/* Header with Premium Glassmorphism */}
       <div className="px-5 py-8 bg-[#0a0a0a]/40 backdrop-blur-2xl border-b border-[#1f1f1f] sticky top-0 z-10 glint">
-        <Link href="/" className="flex items-center gap-3.5 group mb-8">
-          <div className="relative flex-shrink-0">
-            <div className="w-11 h-11 bg-white rounded-2xl flex items-center justify-center group-hover:rotate-6 transition-all duration-700 shadow-[0_0_30px_rgba(255,255,255,0.1)]">
-              <Terminal className="w-5 h-5 text-black" />
-            </div>
-            <div className="absolute -inset-2 bg-white/10 blur-xl rounded-2xl -z-10 group-hover:opacity-100 opacity-0 transition-opacity" />
-          </div>
-          <div className="min-w-0 overflow-visible">
-            <h1 className="text-lg font-bold font-[family-name:var(--font-silkscreen)] leading-none tracking-tight whitespace-nowrap">
-              <span className="text-white">Interview</span>
-              <span className="text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 via-orange-400 to-orange-600">Forge</span>
-            </h1>
-            <p className="text-[9px] text-neutral-500 font-black uppercase tracking-[0.2em] mt-1 italic font-sans truncate">v1.0 GLOBAL RELEASE</p>
-          </div>
-        </Link>
+        <div className="flex items-center justify-between mb-8">
+          <Logo />
+
+
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="lg:hidden p-2 text-neutral-500 hover:text-white transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
 
         <GlobalSearch />
       </div>
@@ -85,8 +90,8 @@ export default function Sidebar({ dsaItems, languagesItems, roadmapsItems, syste
                   href={section.href}
                   className={cn(
                     "flex items-center justify-between px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all group",
-                    pathname.startsWith(section.href) 
-                      ? `${section.bgColor} ${section.color}` 
+                    pathname.startsWith(section.href)
+                      ? `${section.bgColor} ${section.color}`
                       : "text-neutral-500 hover:text-white hover:bg-white/5"
                   )}
                 >
@@ -95,13 +100,13 @@ export default function Sidebar({ dsaItems, languagesItems, roadmapsItems, syste
                     {section.title}
                   </div>
                   {pathname.startsWith(section.href) && (
-                    <motion.div 
+                    <motion.div
                       layoutId="active-indicator"
-                      className={cn("w-1 h-1 rounded-full", section.color.replace('text-', 'bg-'))} 
+                      className={cn("w-1 h-1 rounded-full", section.color.replace('text-', 'bg-'))}
                     />
                   )}
                 </Link>
-                
+
                 {pathname.startsWith(section.href) && section.items.length > 0 && (
                   <div className="ml-5 pl-4 border-l border-white/5 space-y-0.5 py-1">
                     {section.items.map((item) => (
@@ -128,7 +133,7 @@ export default function Sidebar({ dsaItems, languagesItems, roadmapsItems, syste
           </div>
         </div>
       </nav>
-      
+
       {/* Footer Support Card */}
       <div className="p-4 mt-auto border-t border-white/5 bg-[#050505]/50 backdrop-blur-md">
         <div className="p-4 rounded-2xl bg-gradient-to-br from-neutral-900 to-black border border-white/5 relative overflow-hidden group cursor-pointer">
@@ -168,8 +173,8 @@ function RecursiveNavItem({ item, depth, currentPath }: { item: NavItem; depth: 
         onClick={toggleOpen}
         className={cn(
           "flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[12px] transition-all group",
-          isActive 
-            ? "text-blue-400 font-bold bg-blue-400/5 shadow-[0_0_15px_rgba(96,165,250,0.05)]" 
+          isActive
+            ? "text-blue-400 font-bold bg-blue-400/5 shadow-[0_0_15px_rgba(96,165,250,0.05)]"
             : "text-neutral-500 hover:text-neutral-300"
         )}
       >

@@ -14,6 +14,8 @@ import {
   Star,
   Globe
 } from "lucide-react";
+import BackButton from "@/components/BackButton";
+
 
 const ROLES = [
   {
@@ -66,9 +68,12 @@ const ROLES = [
 export default function RoadmapsIndex() {
   return (
     <div className="min-h-screen pb-32">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="pt-8 sm:pt-12">
+          <BackButton href="/" label="Home" />
+        </div>
         {/* Header Section */}
-        <header className="py-24 text-center relative overflow-hidden">
+        <header className="py-16 sm:py-24 text-center relative overflow-hidden">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-blue-600/10 blur-[120px] rounded-full -z-10 animate-pulse" />
           
           <motion.div 
@@ -84,7 +89,7 @@ export default function RoadmapsIndex() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-7xl md:text-9xl font-black text-white mb-8 tracking-tighter leading-[0.8]"
+            className="text-5xl sm:text-7xl md:text-9xl font-black text-white mb-8 tracking-tighter leading-[0.8]"
           >
             MASTER THE <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-rose-400">MODERN STACK</span>
@@ -111,19 +116,19 @@ export default function RoadmapsIndex() {
               className="group"
             >
               <Link href={`/roadmaps/${role.id}`} className="block h-full">
-                <div className="glass rounded-[56px] p-10 md:p-14 border border-white/5 h-full relative overflow-hidden transition-all duration-700 hover:border-white/20 hover:scale-[1.02] shadow-premium group-hover:shadow-[0_40px_100px_rgba(0,0,0,0.5)]">
+                <div className="glass rounded-[32px] sm:rounded-[56px] p-6 sm:p-10 md:p-14 border border-white/5 h-full relative overflow-hidden transition-all duration-700 hover:border-white/20 hover:scale-[1.02] shadow-premium group-hover:shadow-[0_40px_100px_rgba(0,0,0,0.5)]">
                   {/* Hover Background Glow */}
                   <div className={`absolute top-0 right-0 w-80 h-80 bg-gradient-to-br ${role.color} opacity-0 group-hover:opacity-10 transition-opacity duration-700 blur-[80px] -translate-y-1/2 translate-x-1/2`} />
                   
                   <div className="relative z-10 h-full flex flex-col justify-between gap-12">
                     <div className="space-y-10">
-                      <div className="flex items-center justify-between">
-                        <div className={`w-20 h-20 rounded-[28px] bg-gradient-to-br ${role.color} flex items-center justify-center text-white shadow-2xl transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-6`}>
-                          <role.icon className="w-10 h-10" />
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                        <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-[20px] sm:rounded-[28px] bg-gradient-to-br ${role.color} flex items-center justify-center text-white shadow-2xl transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-6`}>
+                          <role.icon className="w-8 h-8 sm:w-10 sm:h-10" />
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           {role.tags.map(tag => (
-                            <span key={tag} className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-[9px] font-black text-neutral-400 uppercase tracking-widest">
+                            <span key={tag} className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/5 border border-white/10 text-[8px] sm:text-[9px] font-black text-neutral-400 uppercase tracking-widest">
                               {tag}
                             </span>
                           ))}
@@ -132,7 +137,7 @@ export default function RoadmapsIndex() {
 
                       <div className="space-y-4">
                         <span className="text-[10px] font-black text-neutral-500 uppercase tracking-[0.2em]">{role.stats}</span>
-                        <h2 className="text-5xl md:text-6xl font-black text-white tracking-tighter leading-none group-hover:text-blue-400 transition-colors">
+                        <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tighter leading-none group-hover:text-blue-400 transition-colors">
                           {role.title.toUpperCase()}
                         </h2>
                         <p className="text-lg text-neutral-500 font-medium leading-relaxed max-w-md">
@@ -141,19 +146,19 @@ export default function RoadmapsIndex() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-12 border-t border-white/5">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pt-10 sm:pt-12 border-t border-white/5 gap-6 sm:gap-0">
                       <div className="flex items-center gap-3">
                         <div className="flex -space-x-4">
                           {[1, 2, 3].map(i => (
-                            <div key={i} className="w-10 h-10 rounded-full bg-black border-2 border-[#050505] flex items-center justify-center overflow-hidden">
+                            <div key={i} className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black border-2 border-[#050505] flex items-center justify-center overflow-hidden">
                               <div className="w-full h-full bg-white/5 animate-pulse" />
                             </div>
                           ))}
                         </div>
-                        <span className="text-[10px] font-black text-neutral-500 uppercase tracking-widest">Thousands Joined</span>
+                        <span className="text-[9px] sm:text-[10px] font-black text-neutral-500 uppercase tracking-widest">Thousands Joined</span>
                       </div>
                       
-                      <div className="flex items-center gap-3 text-white font-black text-xs uppercase tracking-widest opacity-40 group-hover:opacity-100 group-hover:translate-x-2 transition-all">
+                      <div className="flex items-center gap-3 text-white font-black text-[10px] sm:text-xs uppercase tracking-widest opacity-40 group-hover:opacity-100 group-hover:translate-x-2 transition-all">
                         Begin Forge
                         <ArrowRight className="w-4 h-4" />
                       </div>
@@ -165,12 +170,12 @@ export default function RoadmapsIndex() {
           ))}
           
           {/* Custom Track Placeholder */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.6 }}
-            className="glass rounded-[56px] p-10 md:p-14 border border-blue-500/20 flex flex-col items-center justify-center text-center gap-8 relative overflow-hidden group shadow-premium bg-blue-600/[0.02]"
-          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.6 }}
+              className="glass rounded-[40px] sm:rounded-[56px] p-10 md:p-14 border border-blue-500/20 flex flex-col items-center justify-center text-center gap-8 relative overflow-hidden group shadow-premium bg-blue-600/[0.02]"
+            >
             <div className="absolute inset-0 bg-gradient-to-br from-blue-600/5 to-transparent pointer-events-none" />
             <div className="w-20 h-20 rounded-[28px] bg-white text-black flex items-center justify-center shadow-2xl">
               <Zap className="w-10 h-10" />

@@ -8,7 +8,7 @@ export default function AboutPage() {
   return (
     <div className="space-y-24 pb-20">
       <section className="space-y-8">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="inline-flex items-center gap-2 px-4 py-1.5 glass rounded-full text-blue-500 font-black text-[10px] uppercase tracking-[0.4em] mb-4"
@@ -16,14 +16,14 @@ export default function AboutPage() {
           <Info className="w-3.5 h-3.5" />
           The Mission Brief
         </motion.div>
-        
+
         <h1 className="text-6xl lg:text-8xl font-black text-white tracking-tighter leading-none">
           Forging the <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-200 via-white to-neutral-500">
             Next Generation.
           </span>
         </h1>
-        
+
         <p className="text-xl text-neutral-500 font-medium max-w-3xl leading-relaxed">
           InterviewForge was born out of a simple, painful truth: traditional technical interview prep is fragmented, outdated, and needlessly stressful. We build the "Command Center" for engineers who want more than just LeetCode patterns—they want mastery.
         </p>

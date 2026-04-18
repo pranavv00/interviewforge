@@ -90,17 +90,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${silkscreen.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} ${silkscreen.variable} antialiased dark`}
     >
-      <body className="min-h-full bg-black text-white transition-colors">
-        <ClientLayout
-          dsaItems={dsaItems}
-          languagesItems={languagesItems}
-          roadmapsItems={roadmapsItems}
-          systemDesignItems={systemDesignItems}
-        >
-          {children}
-        </ClientLayout>
+      <body className="w-full min-h-screen bg-black text-white transition-colors overflow-x-hidden">
+        <div className="w-full min-h-screen">
+          <ClientLayout
+            dsaItems={dsaItems}
+            languagesItems={languagesItems}
+            roadmapsItems={roadmapsItems}
+            systemDesignItems={systemDesignItems}
+          >
+            {children}
+          </ClientLayout>
+        </div>
         <Analytics />
       </body>
     </html>

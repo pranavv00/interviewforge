@@ -69,30 +69,30 @@ export default function ModuleView({
     <div className="flex flex-col lg:grid lg:grid-cols-12 gap-16 relative">
       {/* 1. Center Content (Main Learning Area) */}
       <div className="lg:col-span-8 flex-1 min-w-0 animate-slide-up">
-        <header className="mb-16">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="px-4 py-1.5 bg-blue-500/10 text-blue-400 text-[11px] font-black uppercase tracking-[0.2em] rounded-full border border-blue-500/10 shadow-sm">
+        <header className="mb-8 sm:mb-16 px-4 lg:px-0">
+          <div className="flex items-center gap-4 mb-6 sm:mb-8">
+            <div className="px-3 py-1 sm:px-4 sm:py-1.5 bg-blue-500/10 text-blue-400 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] rounded-full border border-blue-500/10 shadow-sm">
               {metadata?.category || "Core Module"}
             </div>
             <div className="w-1.5 h-1.5 rounded-full bg-neutral-800" />
-            <div className="flex items-center gap-2 text-[12px] text-neutral-500 font-bold tracking-tight">
-              <Clock className="w-4 h-4" />
+            <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-neutral-500 font-bold tracking-tight">
+              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               12 min forge
             </div>
           </div>
           
-          <h1 className="text-6xl font-black text-white tracking-tighter mb-8 leading-[1.1] text-balance">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tighter mb-6 sm:mb-8 leading-[1.1] text-balance">
             {title}
           </h1>
           
           {metadata?.description && (
-            <p className="text-xl text-neutral-500 leading-relaxed font-medium max-w-2xl">
+            <p className="text-lg sm:text-xl text-neutral-500 leading-relaxed font-medium max-w-2xl">
               {metadata.description}
             </p>
           )}
         </header>
 
-        <main className="relative">
+        <main className="relative px-4 lg:px-0">
           <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 blur-[100px] -z-10" />
           
           <div className="prose max-w-none">
@@ -100,32 +100,32 @@ export default function ModuleView({
           </div>
           
           {/* Module Navigation Cards */}
-          <div className="mt-24 grid grid-cols-1 md:grid-cols-2 gap-6 pb-20 border-t border-white/5 pt-16">
+          <div className="mt-16 sm:mt-24 grid grid-cols-1 md:grid-cols-2 gap-6 pb-20 border-t border-white/5 pt-12 sm:pt-16 px-4 lg:px-0">
             {prevTopic ? (
-              <Link href={prevTopic.href} className="p-8 rounded-[32px] bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-all group">
+              <Link href={prevTopic.href} className="p-6 sm:p-8 rounded-[24px] sm:rounded-[32px] bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-all group">
                 <span className="text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em] mb-4 flex items-center gap-2">
                   <ArrowLeft className="w-3 h-3 transition-transform group-hover:-translate-x-1" /> Back
                 </span>
-                <span className="text-lg font-bold text-white group-hover:text-blue-400 transition-colors block">{prevTopic.title}</span>
+                <span className="text-base sm:text-lg font-bold text-white group-hover:text-blue-400 transition-colors block">{prevTopic.title}</span>
               </Link>
-            ) : <div />}
+            ) : <div className="hidden md:block" />}
 
             {nextTopic ? (
-              <Link href={nextTopic.href} className="p-8 rounded-[32px] bg-white/[0.02] border border-white/10 hover:border-blue-500/30 hover:bg-white/[0.04] transition-all group text-right">
+              <Link href={nextTopic.href} className="p-6 sm:p-8 rounded-[24px] sm:rounded-[32px] bg-white/[0.02] border border-white/10 hover:border-blue-500/30 hover:bg-white/[0.04] transition-all group text-right">
                 <span className="text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em] mb-4 flex items-center gap-2 justify-end">
                   Continue <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
                 </span>
-                <span className="text-lg font-bold text-white group-hover:text-blue-400 transition-colors block">{nextTopic.title}</span>
+                <span className="text-base sm:text-lg font-bold text-white group-hover:text-blue-400 transition-colors block">{nextTopic.title}</span>
               </Link>
-            ) : <div />}
+            ) : <div className="hidden md:block" />}
           </div>
         </main>
       </div>
 
       {/* 2. Right Sticky Panel (Actions & Insights) */}
-      <aside className="lg:col-span-4 lg:sticky lg:top-8 h-fit space-y-8 animate-slide-up [animation-delay:200ms]">
+      <aside className="lg:col-span-4 lg:sticky lg:top-8 h-fit space-y-6 sm:space-y-8 animate-slide-up [animation-delay:200ms] px-4 lg:px-0">
         {/* Progress & Actions */}
-        <div className="surface-card p-8 shadow-premium backdrop-blur-3xl">
+        <div className="surface-card p-6 sm:p-8 shadow-premium backdrop-blur-3xl">
           <div className="mb-10">
             <div className="flex items-center justify-between mb-6">
               <h4 className="text-[11px] uppercase font-black text-neutral-500 tracking-[0.2em]">Module Status</h4>

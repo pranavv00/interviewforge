@@ -2,14 +2,18 @@ import { getCurriculum, getAllContent } from "@/lib/content";
 import { Layers, Sparkles } from "lucide-react";
 import CurriculumView from "@/components/CurriculumView";
 import ModuleCard from "@/components/ModuleCard";
+import BackButton from "@/components/BackButton";
 
 export default function SystemDesignIndex() {
   const curriculum = getCurriculum("system-design");
   const fallbackItems = getAllContent("system-design");
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <header className="py-20 text-center relative overflow-hidden">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="pt-8 sm:pt-12">
+        <BackButton href="/" label="Home" />
+      </div>
+      <header className="py-12 sm:py-20 text-center relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-purple-600/10 blur-[120px] rounded-full -z-10" />
         
@@ -18,10 +22,10 @@ export default function SystemDesignIndex() {
           Scale to Millions
         </div>
         
-        <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight">
+        <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight">
           System <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">Design</span>
         </h1>
-        <p className="text-neutral-400 text-xl max-w-3xl mx-auto leading-relaxed">
+        <p className="text-neutral-400 text-lg sm:text-xl max-w-3xl mx-auto leading-relaxed px-4">
           The art of building resilient, scalable, and high-performance distributed systems. 
           Master the patterns that power the internet's giants.
         </p>

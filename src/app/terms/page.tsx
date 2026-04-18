@@ -3,14 +3,18 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { FileText, Scale, Gavel, AlertCircle } from "lucide-react";
+import BackButton from "@/components/BackButton";
 
 export default function TermsPage() {
   const lastUpdated = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className="space-y-16 pb-20 max-w-4xl mx-auto">
+    <div className="w-full space-y-16 pb-20 max-w-4xl mx-auto px-4 sm:px-6">
+      <div className="pt-8 sm:pt-12">
+        <BackButton href="/" label="Home" />
+      </div>
       <section className="space-y-6 text-center lg:text-left">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="inline-flex items-center gap-2 px-4 py-1.5 glass rounded-full text-blue-500 font-black text-[10px] uppercase tracking-[0.4em] mb-4"
@@ -18,14 +22,14 @@ export default function TermsPage() {
           <Gavel className="w-3.5 h-3.5" />
           Legal Operating Matrix
         </motion.div>
-        
+
         <h1 className="text-5xl lg:text-7xl font-black text-white tracking-tighter leading-none">
           Terms of <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-200 via-white to-neutral-500">
             Service.
           </span>
         </h1>
-        
+
         <p className="text-lg text-neutral-500 font-medium leading-relaxed">
           Last Updated: {lastUpdated} • Version 2.5
         </p>
@@ -58,8 +62,8 @@ export default function TermsPage() {
 
         <section className="space-y-6 relative z-10">
           <h3 className="text-2xl font-black text-white tracking-tight flex items-center gap-4">
-             <div className="w-6 h-6 rounded-full border-2 border-dashed border-neutral-700" />
-             3. User Conduct
+            <div className="w-6 h-6 rounded-full border-2 border-dashed border-neutral-700" />
+            3. User Conduct
           </h3>
           <p className="text-neutral-400 leading-relaxed font-medium">
             You agree to use InterviewForge for lawful purposes related to technical education and career development. You are prohibited from attempting to disrupt the service, scrape content programmatically for unauthorized use, or impersonate other users.

@@ -49,7 +49,7 @@ export default function CurriculumView({ curriculum }: CurriculumViewProps) {
           <section key={category.title}>
             <div className="flex items-center gap-4 mb-8">
               <div className={`w-1 h-8 rounded-full ${color}`} />
-              <h2 className="text-3xl font-bold text-white uppercase tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white uppercase tracking-tight">
                 {category.title}
               </h2>
             </div>

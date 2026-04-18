@@ -5,7 +5,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  
+
   --color-brand: #3b82f6;
   --color-brand-muted: #1e3a8a;
   --color-border: rgba(255, 255, 255, 0.08);
@@ -20,6 +20,17 @@
   --card: #111111;
   --border: #1f1f1f;
   --accent: #3b82f6;
+}
+
+html,
+body {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden;
+}
+
+* {
+  max-width: 100%;
 }
 
 body {
@@ -45,7 +56,7 @@ body {
 
 .shadow-premium {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05),
-              0 24px 48px -12px rgba(0, 0, 0, 0.6);
+    0 24px 48px -12px rgba(0, 0, 0, 0.6);
 }
 
 .surface-card {
@@ -72,15 +83,15 @@ body {
 
 /* Premium Typography for Markdown */
 .prose {
-  @apply text-neutral-400 leading-relaxed text-[16px];
+  @apply text-neutral-400 leading-relaxed text-[15px] sm:text-[16px] break-words;
 }
 
 .prose h1 {
-  @apply text-white text-5xl font-black mt-16 mb-8 tracking-tighter leading-tight;
+  @apply text-white text-2xl sm:text-3xl md:text-5xl font-black mt-12 sm:mt-16 mb-8 tracking-tighter leading-tight break-words;
 }
 
 .prose h2 {
-  @apply text-white text-3xl font-black mt-16 mb-6 tracking-tight border-none;
+  @apply text-white text-xl sm:text-2xl md:text-3xl font-black mt-10 sm:mt-16 mb-6 tracking-tight border-none break-words;
 }
 
 .prose h3 {
@@ -91,7 +102,8 @@ body {
   @apply mb-6;
 }
 
-.prose ul, .prose ol {
+.prose ul,
+.prose ol {
   @apply mb-8 ml-6 list-outside space-y-3;
 }
 
@@ -130,6 +142,11 @@ body {
   border: 1px solid var(--border);
 }
 
+.table-wrapper {
+  @apply overflow-x-auto w-full my-10 rounded-xl border border-white/5;
+  -webkit-overflow-scrolling: touch;
+}
+
 .prose th {
   @apply text-left bg-white/3 border-b border-white/5 px-4 py-3 font-bold text-white text-sm uppercase tracking-widest;
 }
@@ -154,8 +171,15 @@ body {
 
 /* Animations */
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-slide-up {

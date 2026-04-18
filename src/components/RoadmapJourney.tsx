@@ -84,9 +84,9 @@ export default function RoadmapJourney({ roadmapId, steps }: RoadmapJourneyProps
   const progressPercent = Math.round((progressCount / totalSteps) * 100);
 
   return (
-    <div className="space-y-24 py-12">
+    <div className="space-y-12 sm:space-y-24 py-12">
       {/* Premium Progress Dashboard */}
-      <div className="max-w-4xl mx-auto glass rounded-[50px] p-10 md:p-14 border border-white/5 relative overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.6)]">
+      <div className="max-w-4xl mx-auto glass rounded-[32px] sm:rounded-[50px] p-8 sm:p-14 border border-white/5 relative overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.6)]">
         <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
           <Trophy className="w-64 h-64 rotate-12" />
         </div>
@@ -97,13 +97,13 @@ export default function RoadmapJourney({ roadmapId, steps }: RoadmapJourneyProps
                <Sparkles className="w-4 h-4 fill-blue-500/20" />
                Current Evolution
             </div>
-            <h2 className="text-5xl md:text-6xl font-black text-white tracking-tighter leading-none">THE PATHWAY</h2>
-            <p className="text-xl text-neutral-500 font-medium max-w-md">Your structural journey through the engineering matrix.</p>
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tighter leading-none">THE PATHWAY</h2>
+            <p className="text-lg sm:text-xl text-neutral-500 font-medium max-w-md">Your structural journey through the engineering matrix.</p>
           </div>
           
           <div className="text-right flex flex-col items-end gap-2">
-            <div className="text-7xl font-black text-white tracking-tighter tabular-nums leading-none">
-                {progressPercent}<span className="text-3xl text-neutral-700">%</span>
+            <div className="text-5xl sm:text-7xl font-black text-white tracking-tighter tabular-nums leading-none">
+                {progressPercent}<span className="text-xl sm:text-3xl text-neutral-700">%</span>
             </div>
             <p className="text-[10px] font-black text-neutral-500 uppercase tracking-[0.4em]">Integrated Mastery</p>
           </div>
@@ -133,7 +133,7 @@ export default function RoadmapJourney({ roadmapId, steps }: RoadmapJourneyProps
         </div>
 
         {/* Mobile Line */}
-        <div className="absolute left-6 top-0 bottom-0 w-[2px] bg-white/5 lg:hidden">
+        <div className="absolute left-4 min-[375px]:left-6 top-0 bottom-0 w-[2px] bg-white/5 lg:hidden">
            <motion.div 
              className="absolute top-0 left-0 w-full bg-gradient-to-b from-purple-500 to-blue-500"
              initial={{ height: 0 }}
@@ -188,7 +188,7 @@ function RoadmapStep({ step, index, isExpanded, isCompleted, toggleComplete, onE
               initial={{ opacity: 0, x: isEven ? 50 : -50 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: isEven ? 50 : -50 }}
-              className={`p-10 glass rounded-[40px] border-white/5 ${isEven ? 'text-right' : 'text-left'} shadow-2xl relative overflow-hidden group`}
+              className={`p-6 sm:p-10 glass rounded-[32px] sm:rounded-[40px] border-white/5 ${isEven ? 'text-right' : 'text-left'} shadow-2xl relative overflow-hidden group`}
             >
               <div className={`absolute top-0 ${isEven ? 'left-0' : 'right-0'} w-32 h-32 bg-blue-500/5 blur-[60px] rounded-full`} />
               <div className={`inline-flex items-center gap-3 px-5 py-2 rounded-full mb-8 ${isEven ? 'flex-row-reverse bg-purple-500/10 text-purple-400' : 'bg-blue-500/10 text-blue-400'} text-[10px] font-black uppercase tracking-widest border border-white/5`}>
@@ -250,7 +250,7 @@ function RoadmapStep({ step, index, isExpanded, isCompleted, toggleComplete, onE
                   <Anchor className="w-3.5 h-3.5 text-blue-500" />
                   Mission Deliverable
                 </h5>
-                <p className="text-white font-black text-xl tracking-tight mb-8">{step.project}</p>
+                <p className="text-white font-black text-lg sm:text-xl tracking-tight mb-8">{step.project}</p>
                 
                 <div className="flex items-center gap-4">
                   <button 
@@ -288,24 +288,24 @@ function RoadmapStep({ step, index, isExpanded, isCompleted, toggleComplete, onE
       </div>
 
       {/* Mobile View Card */}
-      <div className="lg:hidden flex-1 ml-12">
-        <div className={`p-8 glass rounded-[36px] border border-white/5 transition-all ${isExpanded ? 'opacity-100' : 'opacity-40 grayscale'}`} onClick={onExpand}>
-          <h4 className="text-xl font-black text-white tracking-tighter mb-2">{step.title}</h4>
-          <p className="text-xs text-neutral-500 font-medium mb-6 line-clamp-2">{step.description}</p>
+      <div className="lg:hidden flex-1 ml-8 min-[375px]:ml-12">
+        <div className={`p-4 sm:p-6 min-[375px]:p-8 glass rounded-[24px] sm:rounded-[36px] border border-white/5 transition-all ${isExpanded ? 'opacity-100' : 'opacity-40 grayscale'}`} onClick={onExpand}>
+          <h4 className="text-lg sm:text-xl font-black text-white tracking-tighter mb-2">{step.title}</h4>
+          <p className="text-[11px] sm:text-xs text-neutral-500 font-medium mb-4 sm:mb-6 line-clamp-2">{step.description}</p>
           
           <AnimatePresence>
             {isExpanded && (
               <motion.div 
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
-                className="overflow-hidden space-y-6"
+                className="overflow-hidden space-y-4 sm:space-y-6"
               >
-                <div className="pt-6 border-t border-white/5">
-                  <p className="text-[9px] font-black text-blue-500 uppercase tracking-widest mb-2">Project</p>
-                  <p className="text-sm font-bold text-white mb-6">{step.project}</p>
+                <div className="pt-4 sm:pt-6 border-t border-white/5">
+                  <p className="text-[8px] sm:text-[9px] font-black text-blue-500 uppercase tracking-widest mb-2">Project</p>
+                  <p className="text-xs sm:text-sm font-bold text-white mb-4 sm:mb-6">{step.project}</p>
                   <button 
                     onClick={(e) => toggleComplete(step.id, e)}
-                    className={`w-full py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-white text-black'}`}
+                    className={`w-full py-3 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-[9px] sm:text-[10px] uppercase tracking-widest ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-white text-black'}`}
                   >
                     {isCompleted ? "Mark Incomplete" : "Start Learning"}
                   </button>

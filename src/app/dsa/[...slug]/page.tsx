@@ -7,6 +7,8 @@ import ModuleView from "@/components/ModuleView";
 import { ChevronRight, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import React from 'react';
+import BackButton from "@/components/BackButton";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 interface PageProps {
   params: {
@@ -68,7 +70,8 @@ export default async function DSATopicPage({ params }: { params: Promise<{ slug:
   ];
 
   for (const p of possiblePaths) {
-    if (fs.existsSync(path.join(process.cwd(), p)) && !fs.statSync(path.join(process.cwd(), p)).isDirectory()) {
+    const fullP = path.resolve(process.cwd(), p);
+    if (fs.existsSync(fullP) && !fs.statSync(fullP).isDirectory()) {
       filePath = p;
       break;
     }
@@ -80,13 +83,13 @@ export default async function DSATopicPage({ params }: { params: Promise<{ slug:
       return (
         <div className="space-y-12">
           <Breadcrumbs slug={slug} section="dsa" />
-          <div className="mb-12">
-            <h1 className="text-6xl font-black text-white tracking-tighter capitalize mb-4">
+          <div className="mb-8 sm:mb-12 px-4 lg:px-0">
+            <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tighter capitalize mb-4">
               {slug[slug.length - 1].replace(/-/g, ' ')}
             </h1>
-            <p className="text-xl text-neutral-500 font-medium">Select a module to sharpen your algorithmic skills.</p>
+            <p className="text-lg sm:text-xl text-neutral-500 font-medium leading-relaxed">Select a module to sharpen your algorithmic skills.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4 lg:px-0">
             {items.map(item => (
               <ProjectCard key={item} item={item} basePath={basePath} />
             ))}
@@ -103,8 +106,11 @@ export default async function DSATopicPage({ params }: { params: Promise<{ slug:
   const title = data.meta.title || slug[slug.length - 1].replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
   return (
-    <div className="space-y-8">
-      <Breadcrumbs slug={slug} section="dsa" />
+    <div className="w-full max-w-7xl mx-auto space-y-8 px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-4">
+        <Breadcrumbs slug={slug} section="dsa" className="mb-0" />
+        <BackButton />
+      </div>
       <ModuleView 
         title={title}
         content={data.content}
@@ -115,29 +121,7 @@ export default async function DSATopicPage({ params }: { params: Promise<{ slug:
   );
 }
 
-function Breadcrumbs({ slug, section }: { slug: string[], section: string }) {
-  return (
-    <nav className="flex items-center gap-3 text-[10px] text-neutral-600 font-black uppercase tracking-[0.2em] mb-12 overflow-x-auto whitespace-nowrap pb-2">
-      <Link href="/" className="hover:text-blue-500 transition-colors">HOME</Link>
-      <ChevronRight className="w-3 h-3 opacity-30" />
-      <Link href={`/${section}`} className="hover:text-blue-500 transition-colors">{section}</Link>
-      {slug.map((part, i) => (
-        <React.Fragment key={part}>
-          <ChevronRight className="w-3 h-3 opacity-30" />
-          <Link 
-            href={`/${section}/${slug.slice(0, i + 1).join('/')}`} 
-            className={cn(
-              "hover:text-blue-500 transition-colors",
-              i === slug.length - 1 ? "text-neutral-400" : ""
-            )}
-          >
-            {part.replace(/-/g, ' ')}
-          </Link>
-        </React.Fragment>
-      ))}
-    </nav>
-  );
-}
+
 
 function ProjectCard({ item, basePath }: { item: string, basePath: string }) {
   const name = item.replace(/\.md$/, '').replace(/-/g, ' ');
@@ -146,7 +130,7 @@ function ProjectCard({ item, basePath }: { item: string, basePath: string }) {
   return (
     <Link 
       href={href}
-      className="surface-card p-10 hover:border-blue-500/30 transition-all group shadow-sm hover:shadow-2xl"
+      className="surface-card p-6 sm:p-10 hover:border-blue-500/30 transition-all group shadow-sm hover:shadow-2xl"
     >
       <div className="flex items-center justify-between">
         <div className="space-y-1">
