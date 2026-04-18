@@ -76,23 +76,23 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
                     <div className="w-2 h-2 rounded-full bg-neutral-800" />
                   </div>
                 </div>
-                <SyntaxHighlighter
-                  style={vscDarkPlus}
-                  language={match[1]}
-                  PreTag="div"
-                  customStyle={{
-                    margin: 0,
-                    padding: '1.25rem 1rem',
-                    sm: { padding: '2rem' },
-                    background: 'transparent',
-                    fontSize: '13px',
-                    sm: { fontSize: '14px' },
-                    lineHeight: '1.7'
-                  }}
-                  {...props}
-                >
-                  {String(children).replace(/\n$/, '')}
-                </SyntaxHighlighter>
+                <div className="p-4 sm:p-8">
+                  <SyntaxHighlighter
+                    style={vscDarkPlus}
+                    language={match[1]}
+                    PreTag="div"
+                    customStyle={{
+                      margin: 0,
+                      padding: 0,
+                      background: 'transparent',
+                      fontSize: '14px',
+                      lineHeight: '1.7'
+                    }}
+                    {...props}
+                  >
+                    {String(children).replace(/\n$/, '')}
+                  </SyntaxHighlighter>
+                </div>
               </div>
             ) : (
               <code className={className} {...props}>
