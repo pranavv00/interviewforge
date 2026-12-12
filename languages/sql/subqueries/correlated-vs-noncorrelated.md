@@ -1,6 +1,7 @@
 ---
 title: "SQL Subqueries: Correlated vs Non-Correlated"
 description: Mastering the art of nesting queries. Performance implications and the EXISTS vs IN debate.
+difficulty: intermediate
 ---
 
 # SQL Subqueries: Correlated vs Non-Correlated

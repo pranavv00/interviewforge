@@ -1,6 +1,6 @@
 ---
-title: System Design Roadmap
-description: From understanding scalability basics to designing massive distributed systems that handle millions of requests per second. The ultimate path for senior engineering roles.
+title: System design roadmap
+description: Estimate traffic, choose storage and caching strategies, and test your decisions against real system designs.
 ---
 
 ## 🏗️ Phase 1: The Basics (Scalability & Performance)

@@ -1,6 +1,7 @@
 ---
 title: "Priority Queue Problems"
 description: "Master the most common interview patterns using Heaps. Learn how to solve Top K, K-way Merging, and Median problems."
+difficulty: intermediate
 ---
 
 # 🚀 Priority Queue Patterns

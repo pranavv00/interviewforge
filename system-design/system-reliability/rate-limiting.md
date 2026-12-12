@@ -1,6 +1,7 @@
 ---
 title: "Rate Limiting"
 description: "Master the art of traffic control. Learn how to protect your services from abuse and unfair usage by limiting requests per user."
+difficulty: intermediate
 ---
 
 # 🛑 Rate Limiting: Traffic Control

@@ -3,6 +3,7 @@ title: "C++ STL Algorithms"
 description: "Mastering built-in algorithms for sorting, searching, and manipulating containers."
 importance: "🔥 High Frequency"
 emoji: "⚙️"
+difficulty: intermediate
 ---
 
 # C++ STL Algorithms

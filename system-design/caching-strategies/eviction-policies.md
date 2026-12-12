@@ -1,6 +1,7 @@
 ---
 title: "Cache Eviction Policies"
 description: "Learn how to manage limited cache space. Master LRU, LFU, and FIFO strategies for maximum cache efficiency."
+difficulty: intermediate
 ---
 
 # 🗑️ Cache Eviction Policies

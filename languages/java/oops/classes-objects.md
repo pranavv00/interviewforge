@@ -3,6 +3,7 @@ title: "Java Classes & Objects"
 description: "The foundations of Java OOPs, constructors, and 'this' keyword."
 importance: "⭐ Must Know"
 emoji: "🏗️"
+difficulty: beginner
 ---
 
 # Java Classes & Objects

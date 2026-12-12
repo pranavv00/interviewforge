@@ -4,6 +4,7 @@ description: "An extension of CAP theorem that addresses the trade-offs between 
 icon: "Layers"
 category: "Advanced"
 order: 3
+difficulty: advanced
 ---
 
 # 📐 PACELC Theorem

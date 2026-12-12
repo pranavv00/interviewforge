@@ -4,6 +4,7 @@ description: "Designing a scalable news feed system that handles millions of pos
 icon: "Camera"
 category: "Real-world Systems"
 order: 3
+difficulty: intermediate
 ---
 
 # 📸 News Feed Design

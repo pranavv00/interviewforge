@@ -3,6 +3,7 @@ title: "Java Inheritance"
 description: "Hierarchical relationships, 'extends' keyword, and 'super' usage."
 importance: "🔥 High Frequency"
 emoji: "🌳"
+difficulty: beginner
 ---
 
 # Java Inheritance

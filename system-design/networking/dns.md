@@ -1,6 +1,7 @@
 ---
 title: "DNS (Domain Name System)"
 description: "Master the phonebook of the internet. Learn how human-readable names are translated into IP addresses."
+difficulty: beginner
 ---
 
 # 📖 DNS: Domain Name System

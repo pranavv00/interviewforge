@@ -3,6 +3,7 @@ title: "C++ Bitset"
 description: "Understanding compact storage and manipulation of bit arrays for high-performance bitwise logic."
 importance: "⭐ Must Know"
 emoji: "🔢"
+difficulty: intermediate
 ---
 
 # C++ Bitset

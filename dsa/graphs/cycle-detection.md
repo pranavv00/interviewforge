@@ -1,6 +1,7 @@
 ---
 title: "Cycle Detection"
 description: "Master the most critical graph check. Learn how to detect loops in both Directed and Undirected graphs."
+difficulty: intermediate
 ---
 
 # ♾️ Cycle Detection: Breaking the Loop

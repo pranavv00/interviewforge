@@ -1,6 +1,7 @@
 ---
 title: "Recursion Deep Dive"
 description: "Master the art of functions calling themselves. Understand call stacks, base cases, and trust-based programming."
+difficulty: intermediate
 ---
 
 # 🌀 Recursion: The Infinite Mirror

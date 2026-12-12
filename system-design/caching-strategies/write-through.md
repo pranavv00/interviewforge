@@ -1,6 +1,7 @@
 ---
 title: "Write-Through Cache"
 description: "Master real-time data consistency. Learn how the Write-Through strategy ensures your cache and database are always in sync."
+difficulty: intermediate
 ---
 
 # ✍️ Write-Through Cache Strategy

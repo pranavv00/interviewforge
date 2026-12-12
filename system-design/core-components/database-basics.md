@@ -1,6 +1,7 @@
 ---
 title: "Database Basics"
 description: "Master the heart of stateful systems. Learn the primary functions of databases and the importance of ACID properties."
+difficulty: beginner
 ---
 
 # 💾 Database Basics: The Heart of State

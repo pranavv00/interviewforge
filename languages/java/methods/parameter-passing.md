@@ -1,6 +1,7 @@
 ---
 title: Java Methods and Parameter Passing
 description: Understand how Java handles method calls, the stack frame, and the "Pass-by-Value" vs "Pass-by-Reference" debate.
+difficulty: intermediate
 ---
 
 # Java Methods and Parameter Passing

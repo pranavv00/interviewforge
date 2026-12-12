@@ -3,6 +3,7 @@ title: "C++ STL Queue"
 description: "Mastering First-In-First-Out (FIFO) data structures."
 importance: "⭐ Must Know"
 emoji: "🚶‍♂️"
+difficulty: beginner
 ---
 
 # C++ STL Queue

@@ -4,6 +4,7 @@ description: "Designing a real-time messaging application like WhatsApp or Slack
 icon: "MessageSquare"
 category: "Real-world Systems"
 order: 2
+difficulty: intermediate
 ---
 
 # 💬 Chat System Design

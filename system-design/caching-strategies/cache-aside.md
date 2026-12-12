@@ -1,6 +1,7 @@
 ---
 title: "Cache Aside Pattern"
 description: "Master the most common caching strategy. Learn how to balance speed and data freshness by loading data into the cache only when needed."
+difficulty: intermediate
 ---
 
 # ⚡ Cache Aside Pattern (Lazy Loading)

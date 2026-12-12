@@ -1,6 +1,7 @@
 ---
 title: "What is System Design?"
 description: "Learn the high-level philosophy of building large-scale software. Understand the move from single-server apps to globally distributed networks."
+difficulty: beginner
 ---
 
 # 🏗️ What is System Design?

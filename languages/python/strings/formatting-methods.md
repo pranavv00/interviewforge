@@ -1,6 +1,7 @@
 ---
 title: Python String Formatting and Methods
 description: Beyond concatenation. Learn f-strings, interpolation, and essential high-performance string manipulation.
+difficulty: beginner
 ---
 
 # Python String Formatting and Methods

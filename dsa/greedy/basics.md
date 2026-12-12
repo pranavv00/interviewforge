@@ -1,6 +1,7 @@
 ---
 title: "Greedy Algorithms"
 description: "Learn the philosophy of making the best choice at every step. Understand when locally optimal choices lead to global excellence."
+difficulty: intermediate
 ---
 
 # 🤑 Greedy Algorithms: Taking the Best Now

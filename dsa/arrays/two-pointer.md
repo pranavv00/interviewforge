@@ -1,6 +1,7 @@
 ---
 title: "Two Pointer Technique"
 description: "Learn how to optimize array and string problems by using two indices that move toward each other or in the same direction."
+difficulty: intermediate
 ---
 
 # ✌️ Two Pointer Technique: Dual Focus

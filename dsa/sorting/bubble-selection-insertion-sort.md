@@ -1,6 +1,7 @@
 ---
 title: "Basic Sorting Algorithms"
 description: "Master the foundations of sorting: Bubble Sort, Selection Sort, and Insertion Sort. Understand why they are O(n^2) and where they are still useful."
+difficulty: beginner
 ---
 
 # 📊 Basic Sorting: O(n²) Fundamentals

@@ -1,6 +1,7 @@
 ---
 title: "Python Functions: *args and **kwargs"
 description: Deep dive into Python's dynamic argument handling and the power of flexible function signatures.
+difficulty: intermediate
 ---
 
 # Python Functions: *args and **kwargs

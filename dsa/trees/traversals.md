@@ -1,6 +1,7 @@
 ---
 title: "Tree Traversals"
 description: "Learn how to visit every node in a tree. Master DFS (Pre/In/Post order) and BFS (Level order)."
+difficulty: intermediate
 ---
 
 # 🚶 Tree Traversals: Navigating the Canopy

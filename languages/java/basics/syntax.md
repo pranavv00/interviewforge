@@ -3,6 +3,7 @@ title: "Java Syntax & Basics"
 description: "Core structure of a Java program, main method, and class definitions."
 importance: "⭐ Must Know"
 emoji: "☕"
+difficulty: beginner
 ---
 
 # Java Syntax & Basics

@@ -1,6 +1,7 @@
 ---
 title: "Consistent Hashing"
 description: "Master the secret of high-availability distribution. Learn how to add or remove servers with minimal data disruption."
+difficulty: advanced
 ---
 
 # 🌀 Consistent Hashing

@@ -1,6 +1,7 @@
 ---
 title: "Load Balancer"
 description: "Master the traffic cop of distributed systems. Learn how to distribute requests across multiple servers for high availability."
+difficulty: beginner
 ---
 
 # 🚦 Load Balancer: The Traffic Cop

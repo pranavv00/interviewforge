@@ -1,6 +1,7 @@
 ---
 title: "Data Partitioning"
 description: "Master the art of splitting data. Learn how to distribute massive datasets across shards using Vertical and Horizontal partitioning."
+difficulty: intermediate
 ---
 
 # 🔪 Data Partitioning

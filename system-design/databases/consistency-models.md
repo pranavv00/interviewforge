@@ -1,6 +1,7 @@
 ---
 title: "Database Consistency Models"
 description: "Master the logic of distributed truth. Learn about Strong Consistency, Eventual Consistency, and the trade-offs of speed vs accuracy."
+difficulty: advanced
 ---
 
 # 🌓 Database Consistency Models

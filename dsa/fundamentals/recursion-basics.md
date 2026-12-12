@@ -1,6 +1,7 @@
 ---
 title: "Recursion Basics"
 description: "Master the art of solving complex problems by breaking them down into smaller, identical sub-problems."
+difficulty: beginner
 ---
 
 # 🌀 Recursion: Thinking in Loops

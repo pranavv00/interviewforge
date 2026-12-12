@@ -3,6 +3,7 @@ title: "C++ STL Set"
 description: "Mastering unique element collections with automatic sorting."
 importance: "🔥 High Frequency"
 emoji: "💎"
+difficulty: intermediate
 ---
 
 # C++ STL Set

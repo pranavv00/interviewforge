@@ -4,6 +4,7 @@ description: "Understanding the foundational concepts of distributed systems: tr
 icon: "Network"
 category: "Advanced"
 order: 1
+difficulty: intermediate
 ---
 
 # 🌐 Distributed Systems: The Foundations

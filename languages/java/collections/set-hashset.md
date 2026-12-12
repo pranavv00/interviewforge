@@ -3,6 +3,7 @@ title: "HashSet in Java"
 description: "Unique element storage, internal working with HashMap, and performance."
 importance: "⭐ Must Know"
 emoji: "🔢"
+difficulty: beginner
 ---
 
 # HashSet in Java

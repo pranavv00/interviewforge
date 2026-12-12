@@ -3,6 +3,7 @@ title: "C++ Input & Output"
 description: "Mastering cin, cout, and advanced formatting with iomanip."
 importance: "⭐ Must Know"
 emoji: "📥"
+difficulty: beginner
 ---
 
 # C++ Input & Output

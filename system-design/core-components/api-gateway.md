@@ -1,6 +1,7 @@
 ---
 title: "API Gateway"
 description: "Master the entry point of microservices. Learn how to handle authentication, rate limiting, and request routing in one place."
+difficulty: beginner
 ---
 
 # 🚪 API Gateway: The Grand Entrance

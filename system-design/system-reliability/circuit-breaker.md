@@ -1,6 +1,7 @@
 ---
 title: "Circuit Breaker Pattern"
 description: "Master the safety switch of distributed systems. Learn how to prevent cascading failures by stopping calls to a failing service."
+difficulty: intermediate
 ---
 
 # 🔌 Circuit Breaker Pattern

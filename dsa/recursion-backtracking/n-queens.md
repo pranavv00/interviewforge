@@ -1,6 +1,7 @@
 ---
 title: "N-Queens Problem"
 description: "Solve the legendary chessboard puzzle using backtracking. Learn how to manage 2D constraints on a 1D state."
+difficulty: advanced
 ---
 
 # 👑 The N-Queens Problem

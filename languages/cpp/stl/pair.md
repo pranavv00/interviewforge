@@ -3,6 +3,7 @@ title: "C++ STL Pair"
 description: "A simple container to store two heterogeneous objects of arbitrary types."
 importance: "🔥 High Frequency"
 emoji: "👫"
+difficulty: beginner
 ---
 
 # C++ STL Pair

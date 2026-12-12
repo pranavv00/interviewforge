@@ -1,6 +1,6 @@
 ---
-title: Fullstack Engineer Roadmap
-description: Mastering the end-to-end cycle of product development. This path bridges the gap between sophisticated frontends and robust backends to build complete SaaS products.
+title: Full-stack engineer roadmap
+description: Connect a React interface to a database, add authentication and payments, and deploy the product.
 ---
 
 ## 🏛️ Phase 1: The Fullstack Architecture

@@ -1,6 +1,7 @@
 ---
 title: "Encryption"
 description: "Master the logic of data secrecy. Learn the difference between Symmetric and Asymmetric encryption, Hashing, and Salting."
+difficulty: intermediate
 ---
 
 # 🔐 Encryption: Keeping Data Private

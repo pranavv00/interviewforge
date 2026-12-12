@@ -3,6 +3,7 @@ title: "Threads & Runnable"
 description: "Concurrency basics, lifecycle of a thread, and Thread vs Runnable."
 importance: "🔥 High Frequency"
 emoji: "🧵"
+difficulty: intermediate
 ---
 
 # Threads & Runnable

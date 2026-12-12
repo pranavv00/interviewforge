@@ -1,6 +1,7 @@
 ---
 title: "Cycle Detection"
 description: "Learn how to detect and break loops in linked structures using various techniques."
+difficulty: intermediate
 ---
 
 # ♾️ Cycle Detection: Breaking the Loop

@@ -1,6 +1,7 @@
 ---
 title: "Latency vs Throughput"
 description: "Learn to measure system performance correctly. Understand the difference between speed and capacity."
+difficulty: beginner
 ---
 
 # ⏱️ Latency vs Throughput

@@ -3,6 +3,7 @@ title: "C++ Inheritance"
 description: "Creating hierarchical relationships between classes to reuse code."
 importance: "🔥 High Frequency"
 emoji: "🌳"
+difficulty: intermediate
 ---
 
 # C++ Inheritance

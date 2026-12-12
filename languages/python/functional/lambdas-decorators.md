@@ -3,6 +3,7 @@ title: "Python Functional Features"
 description: "Lambdas, Decorators, and Higher-Order Functions."
 importance: "⭐ Must Know"
 emoji: "functional"
+difficulty: intermediate
 ---
 
 # Python Functional Features

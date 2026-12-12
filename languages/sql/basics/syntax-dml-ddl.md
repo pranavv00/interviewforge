@@ -3,6 +3,7 @@ title: "SQL Syntax: DDL vs DML"
 description: "Data Definition Language vs Data Manipulation Language."
 importance: "⭐ Must Know"
 emoji: "sql"
+difficulty: beginner
 ---
 
 # SQL Syntax: DDL vs DML

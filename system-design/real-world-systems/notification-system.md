@@ -4,6 +4,7 @@ description: "Designing a scalable system to send millions of emails, SMS, and p
 icon: "Bell"
 category: "Real-world Systems"
 order: 4
+difficulty: intermediate
 ---
 
 # 🔔 Notification System: System Design

@@ -1,6 +1,7 @@
 ---
 title: "Event-Driven Architecture (EDA)"
 description: "Master the reactive design pattern. Learn how to build systems that respond to changes in real-time using events."
+difficulty: intermediate
 ---
 
 # ⚡ Event-Driven Architecture (EDA)

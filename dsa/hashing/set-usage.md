@@ -1,6 +1,7 @@
 ---
 title: "Sets & Uniqueness"
 description: "Learn how to efficiently handle unique collections and perform set operations like intersection and union."
+difficulty: beginner
 ---
 
 # 🛸 Sets: The Uniqueness Guard

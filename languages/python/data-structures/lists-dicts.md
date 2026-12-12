@@ -3,6 +3,7 @@ title: "Python Data Structures"
 description: "Lists, Dictionaries, Tuples, and Sets: Choosing the right tool."
 importance: "⭐ Must Know"
 emoji: "📊"
+difficulty: beginner
 ---
 
 # Python Data Structures

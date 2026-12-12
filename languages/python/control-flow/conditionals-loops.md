@@ -1,6 +1,7 @@
 ---
 title: Python Control Flow
 description: Master the logic of Python. Conditionals, iterative loops, and the unique for-else pattern.
+difficulty: beginner
 ---
 
 # Python Control Flow

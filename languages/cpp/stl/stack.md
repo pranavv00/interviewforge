@@ -3,6 +3,7 @@ title: "C++ STL Stack"
 description: "Mastering Last-In-First-Out (LIFO) data structures."
 importance: "⭐ Must Know"
 emoji: "📚"
+difficulty: beginner
 ---
 
 # C++ STL Stack

@@ -1,6 +1,6 @@
 ---
-title: Frontend Engineer Roadmap
-description: From zero to absolute mastery in building modern, scalable, and high-performance web interfaces. This industrial-grade path covers everything from low-level browser mechanics to advanced framework patterns.
+title: Frontend engineer roadmap
+description: Follow a request from DNS to the browser, then build, test and deploy a React interface.
 ---
 
 ## 🏗️ Phase 1: Foundation (The Bedrock)

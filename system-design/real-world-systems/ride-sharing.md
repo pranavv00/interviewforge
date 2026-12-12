@@ -4,6 +4,7 @@ description: "Designing a high-concurrency real-time location tracking and match
 icon: "Car"
 category: "Real-world Systems"
 order: 5
+difficulty: advanced
 ---
 
 # 🚗 Ride-Sharing: System Design

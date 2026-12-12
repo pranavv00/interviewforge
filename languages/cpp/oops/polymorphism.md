@@ -3,6 +3,7 @@ title: "C++ Polymorphism"
 description: "Understanding how objects of different types can be treated through the same interface."
 importance: "🔥 High Frequency"
 emoji: "🎭"
+difficulty: intermediate
 ---
 
 # C++ Polymorphism

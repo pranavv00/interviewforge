@@ -1,6 +1,7 @@
 ---
 title: "Disjoint Set Union (DSU)"
 description: "Master the Union-Find data structure. Learn how to track connected components in O(alpha(n)) time."
+difficulty: advanced
 ---
 
 # 🔗 Disjoint Set Union (DSU)

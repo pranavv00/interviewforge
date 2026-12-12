@@ -1,6 +1,7 @@
 ---
 title: Python Standard Library Favorites
 description: Why Python is "Batteries Included". Essential modules every engineer must know.
+difficulty: intermediate
 ---
 
 # Python Standard Library Favorites

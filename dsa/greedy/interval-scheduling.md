@@ -1,6 +1,7 @@
 ---
 title: "Interval Scheduling"
 description: "Learn the greedy strategy for managing time and resources. Master the 'Earliest End Time' logic to maximize efficiency."
+difficulty: intermediate
 ---
 
 # 📅 Interval Scheduling

@@ -1,6 +1,7 @@
 ---
 title: Java Thread Pools and Executors
 description: Managing threads efficiently using the ExecutorService. Avoiding the "One Thread per Task" anti-pattern.
+difficulty: advanced
 ---
 
 # Java Thread Pools and Executors

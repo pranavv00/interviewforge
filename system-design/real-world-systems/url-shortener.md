@@ -4,6 +4,7 @@ description: "How to design a scalable URL shortening service like Bitly or Tiny
 icon: "Link"
 category: "Real-world Systems"
 order: 1
+difficulty: intermediate
 ---
 
 # 🔗 URL Shortener: System Design

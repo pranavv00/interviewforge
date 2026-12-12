@@ -1,6 +1,7 @@
 ---
 title: "Bit Manipulation"
 description: "Learn how to talk to CPU in its native language. Master AND, OR, XOR, and the magic of Binary."
+difficulty: intermediate
 ---
 
 # 🤖 Bit Manipulation: Low-Level Magic

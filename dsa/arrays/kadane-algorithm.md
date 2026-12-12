@@ -1,6 +1,7 @@
 ---
 title: "Kadane's Algorithm"
 description: "Master the optimal way to find the Maximum Subarray Sum in linear time."
+difficulty: intermediate
 ---
 
 # 🚀 Kadane's Algorithm: Overcoming Negativity

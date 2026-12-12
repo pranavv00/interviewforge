@@ -1,6 +1,7 @@
 ---
 title: "Layered Architecture"
 description: "Master the structure of robust applications. Learn how to separate concerns into Presentation, Business, and Data layers."
+difficulty: beginner
 ---
 
 # 🥞 Layered (N-Tier) Architecture

@@ -1,6 +1,7 @@
 ---
 title: "Retries and Exponential Backoff"
 description: "Master the logic of persistence. Learn how to handle transient network errors without overwhelming failing services."
+difficulty: intermediate
 ---
 
 # 🔄 Retries & Exponential Backoff

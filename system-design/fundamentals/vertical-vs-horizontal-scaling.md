@@ -1,6 +1,7 @@
 ---
 title: "Vertical vs Horizontal Scaling"
 description: "Master the fundamental choice in system architecture. Learn the trade-offs between adding power to one server vs adding more servers."
+difficulty: beginner
 ---
 
 # ⚖️ Vertical vs Horizontal Scaling

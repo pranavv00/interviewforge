@@ -3,6 +3,7 @@ title: "C++ Strings"
 description: "Mastering the std::string class for powerful text manipulation."
 importance: "⭐ Must Know"
 emoji: "🔡"
+difficulty: beginner
 ---
 
 # C++ Strings

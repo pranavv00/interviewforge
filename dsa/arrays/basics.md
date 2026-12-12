@@ -1,6 +1,7 @@
 ---
 title: "Array Basics"
 description: "Master the most fundamental data structure. Learn how arrays work under the hood and common manipulation patterns."
+difficulty: beginner
 ---
 
 # 📊 Array Basics: The Foundation

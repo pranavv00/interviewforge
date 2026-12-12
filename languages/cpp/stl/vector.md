@@ -3,6 +3,7 @@ title: "C++ STL Vector"
 description: "Mastering the most versatile dynamic array container in C++."
 importance: "⭐ Must Know"
 emoji: "📈"
+difficulty: beginner
 ---
 
 # C++ STL Vector

@@ -4,6 +4,7 @@ description: "How to manage shared resources in a distributed environment using 
 icon: "Lock"
 category: "Advanced"
 order: 4
+difficulty: advanced
 ---
 
 # 🔒 Distributed Locking

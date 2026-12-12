@@ -1,6 +1,7 @@
 ---
 title: "Trie (Prefix Tree)"
 description: "Master the data structure behind Autocomplete. Learn how to search for strings in O(L) time where L is the length."
+difficulty: advanced
 ---
 
 # 📖 Trie (Prefix Tree)

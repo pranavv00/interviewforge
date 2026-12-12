@@ -1,6 +1,7 @@
 ---
 title: "Horizontal Scaling"
 description: "Master the foundation of cloud-native architecture. Learn how to scale systems by adding more machines instead of bigger machines."
+difficulty: beginner
 ---
 
 # 📈 Horizontal Scaling

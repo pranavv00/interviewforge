@@ -1,6 +1,6 @@
 ---
-title: Backend Engineer Roadmap
-description: Master the art of building scalable, secure, and performant server-side systems. This path covers everything from language internals to complex distributed architecture.
+title: Backend engineer roadmap
+description: Build an API, choose how to store and cache data, and keep services running through failures.
 ---
 
 ## 🌐 Phase 1: Foundation (The Server Side)

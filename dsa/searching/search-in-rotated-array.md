@@ -1,6 +1,7 @@
 ---
 title: "Search in Rotated Array"
 description: "Master the popular interview variation of Binary Search. Learn how to navigate arrays that have been pivoted."
+difficulty: intermediate
 ---
 
 # 🔄 Search in Rotated Sorted Array

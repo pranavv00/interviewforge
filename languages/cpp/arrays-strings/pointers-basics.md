@@ -3,6 +3,7 @@ title: "C++ Pointers Basics"
 description: "Understanding addresses and pointers — the foundation of memory manipulation."
 importance: "🔥 High Frequency"
 emoji: "📍"
+difficulty: intermediate
 ---
 
 # C++ Pointers Basics
