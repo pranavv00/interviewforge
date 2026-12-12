@@ -1,222 +1,172 @@
-import fs from 'fs';
-import path from 'path';
-import matter from 'gray-matter';
-import { cache } from 'react';
-
-const CONTENT_PATH = path.resolve(process.cwd());
-
-// Global persistent cache for the build process
-const contentCache = new Map<string, ContentNode[]>();
+import fs from "node:fs";
+import path from "node:path";
+import { cache } from "react";
+import matter from "gray-matter";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { toString } from "mdast-util-to-string";
+import { visit } from "unist-util-visit";
+import { cleanHeading } from "@/components/content/headings";
+import { readingTime, titleize } from "@/lib/utils";
 
 export interface ContentNode {
   title: string;
   slug: string;
-  type: 'file' | 'directory';
+  type: "file" | "directory";
   children?: ContentNode[];
   path: string;
   description?: string;
   category?: string;
   emoji?: string;
+  minutes?: number;
+  difficulty?: string;
 }
 
+type Group = { title: string; items: ContentNode[] };
 export interface Curriculum {
   title: string;
   description: string;
-  categories: {
-    title: string;
-    items: ContentNode[];
-  }[];
+  categories: (Group & { subgroups: Group[] })[];
 }
 
-export const getCurriculum = cache((dir: string): Curriculum | null => {
-  const fullPath = path.resolve(CONTENT_PATH, dir);
-  if (!fs.existsSync(fullPath)) return null;
+const labels: Record<string, string> = { cpp: "C++", sql: "SQL", stl: "STL", oops: "Object-oriented programming" };
 
-  const readmePath = fs.existsSync(path.join(fullPath, 'README.md')) 
-    ? path.join(fullPath, 'README.md')
-    : fs.existsSync(path.join(fullPath, 'readme.md'))
-      ? path.join(fullPath, 'readme.md')
-      : null;
+function label(slug: string) {
+  return labels[slug] ?? titleize(slug);
+}
 
-  if (!readmePath) return null;
+function field(value: unknown) {
+  return typeof value === "string" ? value.trim() : undefined;
+}
 
-  const content = fs.readFileSync(readmePath, 'utf-8');
-  const { data, content: body } = matter(content);
+export const getFileContent = cache((filePath: string) => {
+  if (!filePath.endsWith(".md") || path.isAbsolute(filePath) || filePath.split(/[\\/]/).includes("..")) return null;
+  const fullPath = path.resolve(filePath);
+  if (!fs.statSync(fullPath, { throwIfNoEntry: false })?.isFile()) return null;
 
-  const categories: Curriculum['categories'] = [];
-  let currentCategory: { title: string; items: ContentNode[] } | null = null;
-  const lines = body.split('\n');
-  for (const line of lines) {
-    // Check for headers (Category) - robust match for ## Category Name
-    const headerMatch = line.match(/^##\s+(.+)$/);
-    if (headerMatch) {
-      if (currentCategory && currentCategory.items.length > 0) {
-        categories.push(currentCategory);
-      }
-      // Clean category title (strip emojis and badges)
-      const rawTitle = headerMatch[1];
-      const cleanTitle = rawTitle
-         .replace(/[\u{1F300}-\u{1F9FF}]/gu, '') // Remove emojis
-         .replace(/!\[.*\]\(.*\)/g, '')         // Remove images
-         .trim();
+  const source = fs.readFileSync(fullPath, "utf8");
+  if (!source.trim()) return null;
+  try {
+    const { data, content } = matter(source);
+    return { meta: data, content };
+  } catch (error) {
+    // A partially written document should not break the rest of the catalogue.
+    console.warn(`Skipping unreadable frontmatter in ${filePath}`, error);
+    return null;
+  }
+});
 
-      currentCategory = {
-        title: cleanTitle || rawTitle,
-        items: []
-      };
-      continue;
-    }
+// Preserve the existing sequence for folders without a syllabus.
+const fallbackOrder = [
+  "frontend-engineer", "backend-engineer", "fullstack-engineer", "dsa-placement", "system-design",
+  "basics", "control-flow", "functions", "methods", "arrays-strings", "strings", "stl",
+  "memory-management", "oops", "collections", "exceptions", "concurrency", "memory",
+  "data-structures", "functional", "joins", "aggregations", "advanced",
+];
 
-    // Check for links (Items) - robust match for - [Title](path)
-    const linkMatch = line.match(/^\s*-\s*\[(.+)\]\((.+)\)/);
-    if (linkMatch && currentCategory) {
-      const title = linkMatch[1];
-      let itemPath = linkMatch[2];
-      
-      // Clean up path
-      itemPath = itemPath.replace(/^\.\//, '');
-      const fullItemPath = path.join(dir, itemPath);
-      
-      currentCategory.items.push({
-        title,
-        slug: path.basename(itemPath, '.md'),
-        type: itemPath.endsWith('.md') ? 'file' : 'directory',
-        path: fullItemPath,
+export const getAllContent = cache((dir: string): ContentNode[] => {
+  const fullPath = path.resolve(dir);
+  if (!fs.statSync(fullPath, { throwIfNoEntry: false })?.isDirectory()) return [];
+  const nodes: ContentNode[] = [];
+
+  for (const entry of fs.readdirSync(fullPath, { withFileTypes: true })) {
+    const name = entry.name;
+    if (name.startsWith(".") || name === "node_modules") continue;
+    const file = path.posix.join(dir, name);
+    if (entry.isDirectory()) {
+      nodes.push({ title: label(name), slug: name, type: "directory", path: file, children: getAllContent(file) });
+    } else if (entry.isFile() && name.endsWith(".md")) {
+      const doc = getFileContent(file);
+      if (!doc) continue;
+      const { meta, content } = doc;
+      const slug = name.slice(0, -3);
+      const heading = content.trimStart().match(/^#\s+(.+)/)?.[1];
+      nodes.push({
+        title: cleanHeading(field(meta.title) || heading || label(slug)),
+        slug, type: "file", path: file,
+        description: field(meta.description), emoji: field(meta.emoji),
+        difficulty: field(meta.difficulty), minutes: readingTime(content),
       });
     }
   }
+  if (dir.startsWith("languages/") || dir === "roadmaps") {
+    const rank = (node: ContentNode) => {
+      const index = fallbackOrder.indexOf(node.slug);
+      return index < 0 ? fallbackOrder.length - 1 : index;
+    };
+    nodes.sort((a, b) => rank(a) - rank(b));
+  }
+  return nodes;
+});
 
-  if (currentCategory && currentCategory.items && currentCategory.items.length > 0) {
-    categories.push(currentCategory);
+export type ContentRoute = { directory?: ContentNode; topic?: ContentNode };
+
+/** Index only known paths. A file can share its URL with a directory of child topics. */
+export const getContentRoutes = cache((dir: string) => {
+  const routes = new Map<string, ContentRoute>();
+  function walk(nodes: ContentNode[]) {
+    for (const node of nodes) {
+      const base = node.type === "file" ? node.path.slice(0, -3) : node.path;
+      const key = node.type === "file" ? base.replace(/\/(README|index)$/i, "") : base;
+      if (key === dir) continue;
+      const route = routes.get(key) ?? {};
+      if (node.type === "directory") {
+        route.directory = node;
+      } else {
+        const rank = (file: string) => file === key + ".md" ? 0 : /\/readme\.md$/i.test(file) ? 1 : 2;
+        if (!route.topic || rank(node.path) < rank(route.topic.path)) route.topic = node;
+      }
+      routes.set(key, route);
+      if (node.children) walk(node.children);
+    }
+  }
+  walk(getAllContent(dir));
+  return routes;
+});
+
+export const getCurriculum = cache((dir: string): Curriculum | null => {
+  const readme = getFileContent(`${dir}/README.md`) ?? getFileContent(`${dir}/readme.md`);
+  if (!readme) return null;
+
+  const routes = getContentRoutes(dir);
+  const categories: Curriculum["categories"] = [];
+  const seen = new Set<string>();
+  let category: Curriculum["categories"][number] | undefined;
+  let subgroup: Group | undefined;
+
+  // Parse lists as Markdown so code samples, badges and prose links stay out of the syllabus.
+  for (const block of fromMarkdown(readme.content).children) {
+    if (block.type === "heading" && (block.depth === 2 || block.depth === 3)) {
+      const title = cleanHeading(toString(block, { includeImageAlt: false })).replace(/^\d+\.\s+/, "");
+      if (block.depth === 2 || !category) {
+        category = { title: block.depth === 2 ? title : "Topics", items: [], subgroups: [] };
+        categories.push(category);
+      }
+      subgroup = block.depth === 3 ? { title, items: [] } : undefined;
+      if (subgroup) category.subgroups.push(subgroup);
+    }
+    if (block.type !== "list" || !category) continue;
+
+    const current = category;
+    visit(block, "link", ({ url }) => {
+      const local = url.split(/[?#]/)[0];
+      if (!local || /^(?:\w+:|\/\/)/.test(local)) return;
+      const base = path.posix.normalize(local.startsWith("/") ? local.slice(1) : path.posix.join(dir, local))
+        .replace(/\/$/, "").replace(/\.md$/, "").replace(/\/(README|index)$/i, "");
+      const route = routes.get(base);
+      const item = route?.topic ?? route?.directory;
+      if (!item || seen.has(item.path)) return;
+      seen.add(item.path);
+      current.items.push(item);
+      subgroup?.items.push(item);
+    });
   }
 
   return {
-    title: data.title || dir.split('/').pop()?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Curriculum',
-    description: data.description || body.slice(0, 200).split('\n')[0] || '',
-    categories
+    title: field(readme.meta.title) || label(path.basename(dir)),
+    description: field(readme.meta.description) || "",
+    categories: categories.filter((group) => group.items.length),
   };
 });
-
-const LEARNING_ORDER: Record<string, number> = {
-  // DSA Order
-  'fundamentals': 1,
-  'arrays': 2,
-  'hashing': 3,
-  'strings': 4,
-  'linked-list': 5,
-  'stack-queue': 6,
-  'searching': 7,
-  'sorting': 8,
-  'recursion-backtracking': 9,
-  'trees': 10,
-  'heaps': 11,
-  'graphs': 12,
-  'greedy': 13,
-  'dynamic-programming': 14,
-  'advanced': 15,
-  'bit-manipulation': 16,
-  
-  // System Design Order
-  'core-components': 20,
-  'databases': 21,
-  'architecture-patterns': 22,
-  'caching-strategies': 23,
-  'networking': 24,
-  'system-reliability': 25,
-  'security': 26,
-  'scalability-patterns': 27,
-  'real-world-systems': 28,
-  
-  // Roadmap Order
-  'frontend-engineer': 30,
-  'backend-engineer': 31,
-  'fullstack-engineer': 32,
-  'dsa-placement': 33,
-  'system-design': 34,
-
-  // Language Specific Order
-  'basics': 40,
-  'control-flow': 41,
-  'functions': 42,
-  'arrays-strings': 43,
-  'stl': 44,
-  'memory-management': 45,
-  'oops': 46,
-  'collections': 48,
-  'exceptions': 49,
-  'concurrency': 50,
-  'memory': 51,
-  'data-structures': 52,
-  'functional': 53,
-  'joins': 54,
-  'aggregations': 55,
-};
-
-export const getAllContent = cache((dir: string): ContentNode[] => {
-  const fullPath = path.resolve(CONTENT_PATH, dir);
-  if (!fs.existsSync(fullPath)) return [];
-
-  const items = fs.readdirSync(fullPath);
-
-  return items
-    .filter((item) => !item.startsWith('.') && item !== 'node_modules' && item !== 'package.json' && item !== 'package-lock.json' && item !== 'tsconfig.json' && item !== 'next.config.ts' && item !== 'postcss.config.mjs' && item !== 'eslint.config.mjs')
-    .map((item) => {
-      const itemPath = path.join(fullPath, item);
-      const stats = fs.statSync(itemPath);
-      const isDirectory = stats.isDirectory();
-
-      if (isDirectory) {
-        return {
-          title: item.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-          slug: item,
-          type: 'directory' as const,
-          children: getAllContent(path.join(dir, item)),
-          path: path.join(dir, item),
-        };
-      }
-
-      const fileContent = fs.readFileSync(itemPath, 'utf-8');
-      const { data } = matter(fileContent);
-
-      return {
-        title: data.title || item.replace(/\.md$/, '').replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-        slug: item.replace(/\.md$/, ''),
-        type: 'file' as const,
-        path: path.join(dir, item),
-        description: data.description,
-        emoji: data.emoji
-      };
-    })
-    .sort((a, b) => {
-      // 1. Priority based on LEARNING_ORDER
-      const orderA = LEARNING_ORDER[a.slug] || 999;
-      const orderB = LEARNING_ORDER[b.slug] || 999;
-      
-      if (orderA !== orderB) return orderA - orderB;
-
-      // 2. Directories before files (within same priority level)
-      if (a.type === 'directory' && b.type === 'file') return -1;
-      if (a.type === 'file' && b.type === 'directory') return 1;
-
-      // 3. Alphabetical fallback
-      return a.title.localeCompare(b.title);
-    });
-});
-
-export function getFileContent(filePath: string) {
-  const fullPath = path.resolve(CONTENT_PATH, filePath);
-  if (!fs.existsSync(fullPath)) return null;
-  const stats = fs.statSync(fullPath);
-  if (stats.isDirectory()) return null;
-
-  const fileContent = fs.readFileSync(fullPath, 'utf-8');
-  const { data, content } = matter(fileContent);
-
-  return {
-    meta: data,
-    content,
-  };
-}
 
 export interface RoadmapStep {
   id: number;
@@ -264,7 +214,7 @@ export function getRoadmapSteps(filePath: string): RoadmapStep[] {
       const match = line.match(/^\s*-\s*(YouTube|Article|Practice):\s*\[(.+)\]\((.+)\)/i);
       if (match) {
         resources.push({
-          type: match[1].toLowerCase() as any,
+          type: match[1].toLowerCase() as NonNullable<RoadmapStep['resources']>[number]['type'],
           title: match[2],
           url: match[3]
         });

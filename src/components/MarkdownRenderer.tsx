@@ -1,128 +1,126 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { Sparkles } from 'lucide-react';
+import type { ReactNode } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/prism";
+import { ArrowUpRight, Info, Lightbulb, Link2, TriangleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
+import CopyCode from "./content/CopyCode";
+import { readerMarkdown } from "./content/markdown";
 
-interface MarkdownRendererProps {
-  content: string;
+const syntax = {
+  'pre[class*="language-"]': { background: "var(--code-bg)", color: "var(--fg)" },
+  comment: { color: "var(--fg-muted)" },
+  punctuation: { color: "var(--fg-muted)" },
+  keyword: { color: "var(--info)" },
+  boolean: { color: "var(--info)" },
+  function: { color: "var(--warn)" },
+  string: { color: "var(--success)" },
+  number: { color: "var(--warn)" },
+};
+
+function youtubeId(href: string) {
+  if (!/^https?:\/\//i.test(href) || !URL.canParse(href)) return;
+  const url = new URL(href);
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  const [, path, slug] = url.pathname.split("/");
+  const id = host === "youtu.be" ? path : host === "youtube.com" ?
+    (path === "watch" ? url.searchParams.get("v") : ["shorts", "embed"].includes(path) && slug) : null;
+  return id && /^[\w-]{11}$/.test(id) ? id : undefined;
 }
 
-export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
-  // Simple heuristic: Add an ad after the 2nd H2 if it exists, or after the 3rd paragraph
-  const contentWithAds = content; // In a real scenario, we might split the content here
-
+function Heading({ tag: Tag, id, children }: { tag: "h2" | "h3"; id?: string; children: ReactNode }) {
   return (
-    <div className="prose animate-slide-up [animation-delay:400ms]">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          h1({ children, ...props }: any) {
-            return (
-              <div className="mb-16">
-                <h1 {...props}>{children}</h1>
-              </div>
-            );
-          },
-          h2({ children, ...props }: any) {
-            const text = String(children);
-            const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-            return (
-              <div className="mt-12 sm:mt-20 first:mt-0">
-                <h2 id={id} className="text-2xl sm:text-3xl lg:text-4xl" {...props}>{children}</h2>
-                {/* Optional Internal Ad Slot */}
-              </div>
-            );
-          },
-          h3({ children, ...props }: any) {
-            return <h3 className="flex items-center gap-3" {...props}>
-              <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-              {children}
-            </h3>;
-          },
-          a({ node, href, children, ...props }: any) {
-            const isYouTube = href?.includes('youtube.com/watch') || href?.includes('youtu.be/');
-            if (isYouTube) {
-              const videoId = href.includes('v=')
-                ? href.split('v=')[1]?.split('&')[0]
-                : href.split('/').pop();
+    <Tag id={id} className="group">
+      {children}
+      {id && (
+        <a href={`#${id}`} className="ml-2 inline-flex align-middle opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+          aria-label={`Link to ${id.replace(/-/g, " ")}`}>
+          <Link2 className="size-4" aria-hidden />
+        </a>
+      )}
+    </Tag>
+  );
+}
 
+const alerts = {
+  note: { label: "Note", icon: Info, tone: "text-info" },
+  tip: { label: "Tip", icon: Lightbulb, tone: "text-success" },
+  warning: { label: "Warning", icon: TriangleAlert, tone: "text-warn" },
+};
+
+export default function MarkdownRenderer({ content, path, pageTitle }: { content: string; path?: string; pageTitle?: string }) {
+  return (
+    <div className="prose-forge min-w-0 [overflow-wrap:anywhere] [&>h2:first-child]:border-0 [&>h2:first-child]:pt-0">
+      <ReactMarkdown remarkPlugins={[remarkGfm, [readerMarkdown, { pageTitle }]]} components={{
+        h2: ({ id, children }) => <Heading tag="h2" id={id}>{children}</Heading>,
+        h3: ({ id, children }) => <Heading tag="h3" id={id}>{children}</Heading>,
+        pre({ node }) {
+          const child = node?.children[0];
+          if (child?.type !== "element") return null;
+          const value = child.children[0];
+          const code = value?.type === "text" ? value.value.replace(/\n$/, "") : "";
+          const language = String(child.properties.className ?? "").replace(/^language-/, "") || "text";
+          return (
+            <div className="my-6 min-w-0 overflow-hidden rounded-lg border border-line-strong">
+              <div className="flex items-center justify-between gap-2 border-b border-line bg-surface py-1.5 pr-1.5 pl-4">
+                <span className="truncate font-mono text-xs text-fg-muted">{language === "cpp" ? "C++" : language}</span>
+                <CopyCode code={code} />
+              </div>
+              <SyntaxHighlighter language={language} style={syntax} tabIndex={0} aria-label={language + " code"}
+                className="overflow-x-auto p-4 font-mono text-[13px] leading-6 sm:text-sm sm:leading-6">
+                {code}
+              </SyntaxHighlighter>
+            </div>
+          );
+        },
+        table: ({ children }) => (
+          <div role="region" aria-label="Scrollable table" tabIndex={0} className="my-6 overflow-x-auto rounded-lg border border-line">
+            <table className="[&_td]:min-w-32 [&_th]:whitespace-nowrap">{children}</table>
+          </div>
+        ),
+        p({ node, children }) {
+          const child = node?.children.length === 1 ? node.children[0] : null;
+          if (child?.type === "element" && child.tagName === "a") {
+            const id = youtubeId(String(child.properties.href));
+            if (id) {
+              const text = child.children[0];
               return (
-                <div className="my-8 sm:my-12 aspect-video rounded-[20px] sm:rounded-[32px] overflow-hidden border border-white/5 shadow-premium group relative">
-                  <div className="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                  <iframe
-                    src={`https://www.youtube.com/embed/${videoId}`}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
+                <iframe src={`https://www.youtube-nocookie.com/embed/${id}`} loading="lazy" allowFullScreen
+                  title={text?.type === "text" ? text.value : "YouTube video"}
+                  className="my-6 aspect-video w-full rounded-lg border border-line" />
               );
             }
-            return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
-          },
-          code({ node, inline, className, children, ...props }: any) {
-            const match = /language-(\w+)/.exec(className || '');
-            return !inline && match ? (
-              <div className="my-8 sm:my-10 rounded-[20px] sm:rounded-[28px] overflow-hidden border border-white/8 shadow-premium bg-[#080808] group mx-[-1rem] sm:mx-0">
-                <div className="bg-white/[0.03] px-5 sm:px-6 py-2.5 sm:py-3 text-[9px] sm:text-[10px] font-black font-mono text-neutral-500 border-b border-white/5 flex justify-between items-center tracking-widest uppercase">
-                  <span className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    {match[1]} Standard
-                  </span>
-                  <div className="flex gap-1.5 opacity-30 group-hover:opacity-100 transition-opacity">
-                    <div className="w-2 h-2 rounded-full bg-neutral-800" />
-                    <div className="w-2 h-2 rounded-full bg-neutral-800" />
-                    <div className="w-2 h-2 rounded-full bg-neutral-800" />
-                  </div>
-                </div>
-                <div className="p-4 sm:p-8">
-                  <SyntaxHighlighter
-                    style={vscDarkPlus}
-                    language={match[1]}
-                    PreTag="div"
-                    customStyle={{
-                      margin: 0,
-                      padding: 0,
-                      background: 'transparent',
-                      fontSize: '14px',
-                      lineHeight: '1.7'
-                    }}
-                    {...props}
-                  >
-                    {String(children).replace(/\n$/, '')}
-                  </SyntaxHighlighter>
-                </div>
-              </div>
-            ) : (
-              <code className={className} {...props}>
-                {children}
-              </code>
-            );
-          },
-          table({ children }: any) {
+          }
+          return <p>{children}</p>;
+        },
+        a({ href, children, title }) {
+          if (/^(https?:)?\/\//i.test(href ?? "")) {
             return (
-              <div className="table-wrapper">
-                <table>{children}</table>
-              </div>
-            );
-          },
-          blockquote({ children }: any) {
-            return (
-              <div className="my-8 sm:my-12 px-4 lg:px-0">
-                <blockquote className="p-6 sm:p-8 rounded-[24px] sm:rounded-[32px] bg-white/[0.02] border border-blue-500/10 italic text-neutral-400 text-base sm:text-lg relative overflow-hidden group">
-                  <div className="absolute top-0 left-0 w-1 h-full bg-blue-500/20" />
-                  <Sparkles className="absolute top-4 right-4 w-5 h-5 sm:w-6 sm:h-6 text-blue-500/10 group-hover:text-blue-500/30 transition-colors" />
-                  {children}
-                </blockquote>
-              </div>
+              <a href={href} title={title} target="_blank" rel="noopener noreferrer">
+                {children}<ArrowUpRight className="ml-0.5 inline size-3.5 align-baseline" aria-hidden />
+              </a>
             );
           }
-        }}
-      >
-        {contentWithAds}
+          if (href && path && !/^(?:#|\?|\w+:)/.test(href)) {
+            const link = new URL(href, `https://docs.local/${path}`);
+            href = link.pathname.replace(/\/(README|index)\.md$/i, "").replace(/\.md$/, "") + link.search + link.hash;
+          }
+          return <a href={href} title={title}>{children}</a>;
+        },
+        blockquote({ node, children }) {
+          const type = node?.properties["data-alert"];
+          if (type !== "note" && type !== "tip" && type !== "warning") return <blockquote>{children}</blockquote>;
+          const { icon: Icon, tone, label } = alerts[type];
+          return (
+            <blockquote className="border-line-strong! bg-surface!">
+              <div className={cn("mb-2 flex items-center gap-2 text-sm font-semibold", tone)}><Icon className="size-4" aria-hidden />{label}</div>
+              {children}
+            </blockquote>
+          );
+        },
+      }}>
+        {content}
       </ReactMarkdown>
-
     </div>
   );
 }

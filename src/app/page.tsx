@@ -1,239 +1,305 @@
-import React from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
-  Code2,
-  Layers,
-  Zap,
-  Map,
-  ShieldCheck,
-  Target,
-  Sparkles,
-  ChevronRight,
-  Activity,
-  BarChart3,
-  Search
+  ArrowRight, ArrowUpRight, Binary, Bot, Bug, BookOpen, Brain, FileCode2, Lock, MessagesSquare,
+  Network, Repeat, ScanSearch, Sparkles, Target, Users,
 } from "lucide-react";
-import * as motion from "framer-motion/client";
-import Logo from "@/components/Logo";
+import { getAllContent, type ContentNode } from "@/lib/content";
+import { PATTERNS } from "@/data/patterns";
+import { PATTERN_PROBLEMS } from "@/data/pattern-problems";
+import { DEBUG_DRILLS } from "@/data/debug-drills";
+import { BEHAVIORAL_QUESTIONS } from "@/data/behavioral";
+import { ARENA_QUESTIONS } from "@/data/arena-questions";
+import { Badge, ButtonLink, Container, Eyebrow, Kbd } from "@/components/ui";
+
+export const metadata = { alternates: { canonical: "/" } };
+
+function countTopics(nodes: ContentNode[]): number {
+  return nodes.reduce((n, x) => n + (x.type === "directory" ? countTopics(x.children ?? []) : /readme\.md$/i.test(x.path) ? 0 : 1), 0);
+}
+
+const SECTIONS = [
+  { dir: "dsa", title: "DSA", href: "/dsa", icon: Binary, line: "Arrays to DP, taught as patterns you can recognize." },
+  { dir: "system-design", title: "System Design", href: "/system-design", icon: Network, line: "Building blocks, trade-offs, and full designs." },
+  { dir: "ai-engineering", title: "AI Engineering", href: "/ai-engineering", icon: Sparkles, line: "LLMs, RAG, agents and evals, the new interview staple." },
+  { dir: "languages", title: "Languages", href: "/languages", icon: BookOpen, line: "Java, C++, Python and SQL internals they actually ask." },
+] as const;
+
+/** A static, realistic product vignette: a coding interview turn and its scorecard. */
+function HeroVignette() {
+  return (
+    <div className="relative mx-auto mt-16 w-full max-w-5xl animate-fade-up [animation-delay:150ms]">
+      <div className="overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[0_40px_120px_-40px_rgba(0,0,0,0.6)]">
+        <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
+          <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
+          <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
+          <span className="ml-3 font-mono text-[11.5px] text-fg-subtle">interviewforge / mock · coding · mid-level</span>
+          <span className="ml-auto font-mono text-[11.5px] tabular-nums text-fg-subtle">18:42 / 40:00</span>
+        </div>
+        <div className="grid md:grid-cols-[1.35fr_1fr]">
+          <div className="space-y-5 border-b border-line p-5 text-left md:border-b-0 md:border-r sm:p-6">
+            <div>
+              <p className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-fg-subtle">You</p>
+              <div className="rounded-xl rounded-tr-sm bg-surface-2 px-3.5 py-2.5 text-[13.5px] leading-relaxed text-fg">
+                Sliding window: grow right, shrink left while the sum exceeds k. O(n) time, O(1) space.
+              </div>
+            </div>
+            <div>
+              <p className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-fg-subtle">Interviewer</p>
+              <p className="text-[13.5px] leading-relaxed text-fg">
+                Before you code it, walk me through <code className="rounded border border-line bg-surface-2 px-1 font-mono text-[12px]">nums = [1, -1, 5, -2, 3], k = 3</code>. What happens when the window sum drops below k because of a negative?
+              </p>
+            </div>
+            <div>
+              <p className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-fg-subtle">You</p>
+              <div className="rounded-xl rounded-tr-sm bg-surface-2 px-3.5 py-2.5 text-[13.5px] leading-relaxed text-fg">
+                Ah. Shrinking isn&apos;t monotonic with negatives. Prefix sums plus a hash map of first-seen index instead<span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-blink bg-accent" />
+              </div>
+            </div>
+          </div>
+          <div className="space-y-4 bg-bg-subtle p-5 text-left sm:p-6">
+            <div className="flex items-center justify-between">
+              <p className="font-mono text-[10.5px] uppercase tracking-wider text-fg-subtle">Scorecard</p>
+              <Badge tone="accent">Lean hire</Badge>
+            </div>
+            {[
+              ["Approach", 3, "Pivoted to prefix sums after one counterexample."],
+              ["Testing", 2, "Didn't test negatives until prompted."],
+              ["Complexity", 4, "Stated O(n) / O(n) unprompted."],
+            ].map(([name, score, ev]) => (
+              <div key={name as string}>
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-[13px] text-fg">{name}</span>
+                  <span className="flex gap-1">
+                    {[1, 2, 3, 4].map((i) => (
+                      <span key={i} className={`h-1.5 w-4 rounded-full ${i <= (score as number) ? ((score as number) >= 3 ? "bg-success" : "bg-accent") : "bg-surface-2"}`} />
+                    ))}
+                  </span>
+                </div>
+                <p className="text-[12px] leading-snug text-fg-subtle">“{ev}”</p>
+              </div>
+            ))}
+            <div className="rounded-lg border border-line bg-surface px-3 py-2 text-[12.5px] text-fg-muted">
+              Next: <span className="text-fg">Prefix Sum</span> lesson → 5 pattern drills → review in 2 days
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function LandingPage() {
+  const counts = Object.fromEntries(SECTIONS.map((s) => [s.dir, countTopics(getAllContent(s.dir))]));
+  const totalTopics = Object.values(counts).reduce((a, b) => a + b, 0);
+
+  const stats = [
+    { value: totalTopics, label: "lessons" },
+    { value: PATTERN_PROBLEMS.length, label: "pattern drills" },
+    { value: DEBUG_DRILLS.length, label: "debugging drills" },
+    { value: ARENA_QUESTIONS.length + BEHAVIORAL_QUESTIONS.length, label: "practice questions" },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white selection:bg-blue-500/30 font-sans">
-      {/* Dynamic Background Layer */}
-      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0  opacity-20" />
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-blue-600/10 blur-[120px] rounded-full opacity-50" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-600/10 blur-[120px] rounded-full opacity-50" />
-      </div>
-
-      <main className="relative z-10">
-        {/* Navigation / Header */}
-        <nav className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-10 flex justify-between items-center bg-transparent backdrop-blur-sm fixed top-0 left-0 right-0 z-50">
-          <Logo />
-
-          <div className="flex items-center gap-4 sm:gap-10">
-            <Link href="/about" className="text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.4em] text-neutral-500 hover:text-white transition-colors">Manifesto</Link>
-            <Link href="/roadmaps" className="px-4 sm:px-6 py-2 sm:py-2.5 glass rounded-full text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.4em] hover:border-blue-500/50 transition-all border-white/5 shadow-2xl bg-white/5 border border-white/10">Enter Forge</Link>
+    <div className="overflow-x-clip">
+      {/* Hero */}
+      <section className="relative pb-24 pt-16 sm:pt-24">
+        <div className="bg-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] opacity-60" aria-hidden="true" />
+        <Container className="text-center">
+          <Link
+            href="/mock"
+            className="group mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 py-1 pl-1 pr-3 text-[13px] text-fg-muted backdrop-blur transition-colors hover:border-line-strong hover:text-fg animate-fade-up"
+          >
+            <Badge tone="accent">New</Badge>
+            Practice the AI-assisted coding round
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+          <h1 className="mx-auto mt-8 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-fg sm:text-6xl md:text-7xl animate-fade-up [animation-delay:60ms]">
+            Interview prep that <span className="font-display italic font-normal tracking-[-0.02em] text-accent">sticks.</span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-fg-muted sm:text-lg animate-fade-up [animation-delay:100ms]">
+            Structured lessons, drills that train recognition, and AI interviewers that push back instead of flattering you. Then spaced repetition, so you still know it on interview day.
+          </p>
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row animate-fade-up [animation-delay:140ms]">
+            <ButtonLink href="/mock" size="lg">Start a mock interview <ArrowRight className="h-4 w-4" /></ButtonLink>
+            <ButtonLink href="/roadmaps" size="lg" variant="secondary">Follow a roadmap</ButtonLink>
           </div>
-        </nav>
+          <p className="mt-5 text-[13px] text-fg-subtle animate-fade-up [animation-delay:180ms]">
+            Free. No login. Press <Kbd>⌘K</Kbd> to search everything.
+          </p>
+          <HeroVignette />
+        </Container>
+      </section>
 
-        {/* Hero Section: The "Value Clarity" Overhaul */}
-        <section className="w-full pt-36 pb-24 text-center relative flex flex-col items-center">
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center"
-            >
-              <div className="inline-flex items-center gap-2 px-5 py-1.5 glass rounded-full text-blue-500 font-black text-[10px] uppercase tracking-[0.5em] mb-14 border-white/10 shadow-2xl animate-pulse">
-                <Sparkles className="w-3.5 h-3.5 fill-blue-500/20" />
-                No Login. No BS.
-              </div>
+      {/* Honest numbers */}
+      <section className="border-y border-line bg-bg-subtle">
+        <Container className="grid grid-cols-2 divide-line md:grid-cols-4 md:divide-x">
+          {stats.map((s) => (
+            <div key={s.label} className="px-2 py-8 text-center md:py-10">
+              <p className="text-3xl font-semibold tabular-nums tracking-[-0.03em] text-fg sm:text-4xl">{s.value}</p>
+              <p className="mt-1 text-[13px] text-fg-muted">{s.label}</p>
+            </div>
+          ))}
+        </Container>
+      </section>
 
-              <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight leading-[0.95] sm:leading-[0.9] mb-8 sm:mb-10 max-w-5xl px-4 sm:px-0 mx-auto">
-                Crack Tech Interviews. <br className="hidden sm:block" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-b from-neutral-200 via-white to-neutral-500 italic pr-2">
-                  Or Stay Stuck
-                </span> <br className="hidden sm:block" />
-                Watching Tutorials.
-              </h1>
+      {/* The loop */}
+      <section className="py-24 sm:py-32">
+        <Container>
+          <div className="max-w-2xl">
+            <Eyebrow className="mb-3">The method</Eyebrow>
+            <h2 className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.6rem] sm:leading-[1.1]">
+              Reading feels like learning. <span className="text-fg-muted">It isn&apos;t.</span>
+            </h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-fg-muted">
+              Every topic runs through the same loop. Learn it once, recognize it fast, prove it under pressure, then review it right before you&apos;d forget it.
+            </p>
+          </div>
+          <ol className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+            {[
+              { n: "01", icon: BookOpen, title: "Learn", body: "Tight lessons with code, trade-offs and the follow-ups interviewers actually ask.", href: "/dsa", cta: "Lessons" },
+              { n: "02", icon: ScanSearch, title: "Recognize", body: "Spot the pattern from a problem statement in 30 seconds. Catch the bug in code you didn't write.", href: "/patterns", cta: "Pattern trainer" },
+              { n: "03", icon: Target, title: "Prove", body: "Explain it back to a tutor, get your code grilled, run a full mock with a scorecard.", href: "/mock", cta: "Mock interview" },
+              { n: "04", icon: Repeat, title: "Retain", body: "Spaced repetition on patterns, not memorized solutions. Each review lands right before you'd forget.", href: "/review", cta: "Review queue" },
+            ].map((s) => (
+              <li key={s.n} className="group flex flex-col bg-surface p-6">
+                <div className="flex items-center justify-between">
+                  <s.icon className="h-5 w-5 text-fg-subtle transition-colors group-hover:text-accent" aria-hidden="true" />
+                  <span className="font-mono text-xs text-fg-subtle">{s.n}</span>
+                </div>
+                <h3 className="mt-8 text-lg font-semibold tracking-[-0.01em] text-fg">{s.title}</h3>
+                <p className="mt-2 flex-1 text-[14px] leading-relaxed text-fg-muted">{s.body}</p>
+                <Link href={s.href} className="mt-6 inline-flex items-center gap-1 text-[13px] font-medium text-fg hover:text-accent">
+                  {s.cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
 
-              <p className="text-lg md:text-xl md:text-2xl text-neutral-400 font-medium max-w-2xl mb-16 leading-relaxed italic mx-auto">
-                Structured prep. No fluff. No 100-tab chaos. From Noob to <span className="text-blue-500 font-black">Cracked Techie</span> in half the time.
+      {/* AI that pushes back */}
+      <section className="border-t border-line py-24 sm:py-32">
+        <Container>
+          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <Eyebrow className="mb-3">AI practice partners</Eyebrow>
+              <h2 className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.6rem] sm:leading-[1.1]">
+                AI that <span className="font-display italic font-normal">pushes back.</span>
+              </h2>
+              <p className="mt-4 text-[16px] leading-relaxed text-fg-muted">
+                Most AI interview tools hand everyone an 88/100 and “Great approach!”. Ours are built to grade like a hiring committee. Every claim cites your own words. Every bug comes with the input that breaks it. Hints come one rung at a time.
               </p>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 mb-24">
-                <Link
-                  href="/roadmaps"
-                  className="w-full sm:w-auto text-center group relative px-8 sm:px-10 py-4 sm:py-5 bg-white text-black rounded-2xl font-black text-xs uppercase tracking-[0.3em] overflow-hidden hover:scale-105 transition-all shadow-[0_0_60px_rgba(255,255,255,0.2)]"
-                >
-                  <span className="relative z-10 flex items-center justify-center gap-3">
-                    Start Preparing Now <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </span>
-                </Link>
-                <Link
-                  href="/about"
-                  className="w-full sm:w-auto text-center px-8 sm:px-10 py-4 sm:py-5 glass rounded-2xl font-black text-xs uppercase tracking-[0.3em] text-neutral-400 hover:text-white hover:border-white/20 transition-all border border-white/5"
-                >
-                  See How It Works
-                </Link>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Background Glow Behind Headline */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-[500px] bg-blue-600/5 blur-[180px] -z-10 opacity-40 pointer-events-none" />
-        </section>
-
-        {/* "The Problem" Section */}
-        <section className="w-full py-24 border-t border-white/5 relative overflow-hidden">
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="absolute inset-0  opacity-5 pointer-events-none" />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-center relative z-10">
-              <div className="space-y-10">
-                <h2 className="text-3xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-tight sm:leading-none">
-                  Because most prep <br className="hidden sm:block" />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-600 italic">platforms are a mess.</span>
-                </h2>
-                <ul className="space-y-8">
-                  {[
-                    { icon: "✕", text: "100+ random resources with zero cohesion.", color: "text-red-500" },
-                    { icon: "✕", text: "Infinite scrolling mindset, zero actual retention.", color: "text-orange-500" },
-                    { icon: "✕", text: "Vague roadmaps that lead to tutorial hell.", color: "text-amber-500" }
-                  ].map((item, i) => (
-                    <motion.li
-                      key={i}
-                      initial={{ opacity: 0, x: -20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.1 }}
-                      className="flex items-start gap-4 sm:gap-6 text-neutral-400 font-bold text-lg sm:text-xl leading-snug"
-                    >
-                      <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white/5 border border-white/5 flex items-center justify-center ${item.color} flex-shrink-0 text-[10px] sm:text-sm font-black mt-0.5 shadow-xl`}>
-                        {item.icon}
-                      </div>
-                      {item.text}
-                    </motion.li>
-                  ))}
-                </ul>
-                <div className="pt-8">
-                  <p className="text-xl sm:text-3xl font-black text-white italic underline decoration-blue-500 decoration-[6px] underline-offset-[12px] decoration-double">
-                    We fixed the matrix.
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-0 bg-blue-600/20 blur-[120px] opacity-10" />
-                <div className="p-6 sm:p-12 glass rounded-[40px] sm:rounded-[60px] border-white/10 shadow-3xl relative z-10 space-y-6 sm:space-y-10 overflow-hidden group">
-                  <div className="flex items-center gap-6 p-5 bg-white/5 rounded-3xl border border-white/5 lg:translate-x-12 lg:group-hover:translate-x-0 transition-transform duration-1000">
-                    <Search className="w-6 h-6 text-blue-500" />
-                    <div className="h-2 flex-1 bg-neutral-800 rounded-full" />
-                  </div>
-                  <div className="flex items-center gap-6 p-6 bg-blue-500/10 rounded-3xl border border-blue-500/30 lg:-translate-x-10 lg:group-hover:translate-x-0 transition-transform duration-1000 delay-100">
-                    <Zap className="w-6 h-6 text-blue-400 fill-blue-400/20" />
-                    <div className="text-left">
-                      <p className="text-[11px] font-black text-blue-400 uppercase tracking-[0.4em] leading-none mb-2">Efficiency Engine</p>
-                      <p className="text-base sm:text-lg font-bold text-white tracking-tight">Active Pattern Recognition Layer</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-6 p-5 bg-white/5 rounded-3xl border border-white/5 lg:translate-x-20 lg:group-hover:translate-x-0 transition-transform duration-1000 delay-200">
-                    <Map className="w-6 h-6 text-purple-500" />
-                    <div className="h-2 flex-1 bg-neutral-800 rounded-full" />
-                  </div>
-                </div>
-              </div>
+              <ul className="mt-8 space-y-3 text-[14px] text-fg-muted">
+                {["Grounded in the lesson you're reading, not the open internet", "Calibrated scorecards with quoted evidence, never inflated", "Never invents facts in your behavioral stories", "Free, rate-limited fairly, nothing stored by us"].map((x) => (
+                  <li key={x} className="flex gap-3"><span className="mt-2 h-1 w-3 shrink-0 rounded-full bg-accent" />{x}</li>
+                ))}
+              </ul>
             </div>
-          </div>
-        </section>
-
-        {/* Feature Cards Section */}
-        <section className="w-full py-24">
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-28">
-              <p className="text-[10px] font-black text-blue-500 uppercase tracking-[0.8em] mb-6">Capabilities</p>
-              <h3 className="text-3xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] max-w-4xl mx-auto px-4 sm:px-0">
-                Everything you need. <br className="hidden sm:block" />
-                <span className="text-neutral-500 italic pr-2">In one</span> command center.
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div className="grid gap-4 sm:grid-cols-2">
               {[
-                {
-                  title: "Structured Learning",
-                  desc: "No random links. Just rigorous, step-by-step roadmaps from foundations to senior engineering architecture.",
-                  icon: Layers,
-                  color: "blue"
-                },
-                {
-                  title: "Mastery Tracking",
-                  desc: "System-wide mastery indexing. We don't just track time; we track the depth of your technical understanding across all modules.",
-                  icon: BarChart3,
-                  color: "purple",
-                  heatmap: true
-                },
-                {
-                  title: "Interview Strategy",
-                  desc: "Only what actually gets asked. High-signal content curated for the world's most competitive technical roles.",
-                  icon: Target,
-                  color: "emerald"
-                }
-              ].map((feature, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ y: -15 }}
-                  className="p-8 sm:p-12 glass rounded-[32px] sm:rounded-[50px] border-white/5 text-left group hover:border-white/20 transition-all duration-700 relative overflow-hidden"
-                >
-                  <div className={`w-20 h-20 rounded-[30px] bg-${feature.color}-500/10 flex items-center justify-center text-${feature.color}-500 mb-10 group-hover:bg-${feature.color}-500 group-hover:text-white transition-all duration-700 shadow-2xl`}>
-                    <feature.icon className="w-10 h-10" />
+                { icon: MessagesSquare, title: "Mock interviewer", href: "/mock", body: "Coding, system design, behavioral and AI-assisted rounds at your level.", sample: "“Traffic just went 10x with a 100x launch burst. What breaks first?”" },
+                { icon: FileCode2, title: "Code review", href: "/code-review", body: "Paste a solution. Get failing inputs, true complexity and follow-ups.", sample: "Fails on [1, -1, 5, -2, 3], k=3: expected 4, got 0." },
+                { icon: Brain, title: "Lesson tutor", href: "/dsa/arrays/sliding-window", body: "Explain it back, get quizzed, or get a twist on the constraint.", sample: "“Negatives are now allowed. Does your window still shrink correctly?”" },
+                { icon: Users, title: "Story coach", href: "/stories", body: "Turn real experience into STAR stories a bar-raiser believes.", sample: "“You said ‘we’ 9 times. What did you decide?”" },
+              ].map((f) => (
+                <Link key={f.title} href={f.href} className="group flex flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong">
+                  <div className="flex items-center gap-2.5">
+                    <f.icon className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <h3 className="font-medium text-fg">{f.title}</h3>
+                    <ArrowUpRight className="ml-auto h-4 w-4 text-fg-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                   </div>
-                  <h4 className="text-3xl font-black mb-6 tracking-tight text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-neutral-500 transition-all">{feature.title}</h4>
-                  <p className="text-neutral-500 font-medium leading-relaxed text-lg mb-8">{feature.desc}</p>
-
-                  {feature.heatmap && (
-                    <div className="mt-8 flex gap-1.5 p-4 bg-white/5 rounded-2xl border border-white/5">
-                      {[...Array(14)].map((_, j) => (
-                        <div key={j} className={`w-3.5 h-3.5 rounded-sm ${j % 4 === 0 ? 'bg-purple-500/50 animate-pulse' : 'bg-neutral-800'}`} />
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-white/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-                </motion.div>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-fg-muted">{f.body}</p>
+                  <p className="mt-5 rounded-lg border border-line bg-bg-subtle px-3 py-2.5 font-mono text-[12px] leading-relaxed text-fg-muted">{f.sample}</p>
+                </Link>
               ))}
             </div>
           </div>
-        </section>
+        </Container>
+      </section>
 
-        {/* CTA Bottom Banner */}
-        <section className="w-full py-20 mb-20">
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="relative p-10 sm:p-20 lg:p-32 glass rounded-[40px] sm:rounded-[80px] border-white/10 overflow-hidden group text-center shadow-[0_50px_100px_rgba(0,0,0,0.8)]">
-              <div className="absolute inset-0  opacity-10" />
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-transparent to-purple-600/20" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-blue-600/10 blur-[200px] pointer-events-none" />
-
-              <div className="relative z-10 flex flex-col items-center">
-                <h2 className="text-3xl sm:text-6xl lg:text-8xl font-black tracking-tighter mb-8 sm:mb-12 leading-[1.1] sm:leading-[0.9] italic px-4">Enough scrolling. <br className="hidden sm:block" /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">Start forging.</span></h2>
-                <Link
-                  href="/roadmaps"
-                  className="w-full sm:w-auto px-8 sm:px-14 py-4 sm:py-6 bg-white text-black rounded-3xl font-black text-lg sm:text-xl uppercase tracking-[0.2em] hover:scale-105 transition-all shadow-white/30 shadow-3xl active:scale-95"
-                >
-                  Start Preparing Now
-                </Link>
-                <p className="mt-12 text-[10px] font-black text-neutral-600 uppercase tracking-[1em] animate-pulse">Zero cost. Lifetime Mastery. No BS.</p>
-              </div>
-            </div>
+      {/* Built for 2026 interviews */}
+      <section className="border-t border-line bg-bg-subtle py-24 sm:py-32">
+        <Container>
+          <div className="max-w-2xl">
+            <Eyebrow className="mb-3">Built for how interviews work now</Eyebrow>
+            <h2 className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.6rem] sm:leading-[1.1]">
+              The loop changed. <span className="text-fg-muted">Your prep should too.</span>
+            </h2>
           </div>
-        </section>
+          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Bot, title: "AI-assisted rounds", body: "Some companies now let you code with an AI assistant. You're graded on decomposing, prompting, and catching what it gets wrong.", href: "/mock", cta: "Practice the round" },
+              { icon: Bug, title: "Debugging rounds", body: "Reading and fixing unfamiliar code is replacing some puzzle rounds. Train it with drills, including AI-written bugs.", href: "/debug", cta: "Debug drills" },
+              { icon: Network, title: "Design at mid-level", body: "System design now shows up for L4/E4 loops. Learn the building blocks, then defend trade-offs live.", href: "/system-design", cta: "System design" },
+              { icon: Sparkles, title: "AI engineering", body: "RAG, agents, evals and guardrails come up in SWE loops, not just ML roles.", href: "/ai-engineering", cta: "AI engineering" },
+            ].map((x) => (
+              <div key={x.title} className="flex flex-col rounded-xl border border-line bg-surface p-5">
+                <x.icon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+                <h3 className="mt-6 font-medium text-fg">{x.title}</h3>
+                <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-fg-muted">{x.body}</p>
+                <Link href={x.href} className="mt-5 inline-flex items-center gap-1 text-[13px] font-medium text-fg hover:text-accent">{x.cta} <ArrowRight className="h-3.5 w-3.5" /></Link>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
 
-        {/* Minimal Footer Signature */}
-        <footer className="max-w-7xl mx-auto px-6 py-12 text-center border-t border-white/5 opacity-50">
-          <p className="text-[10px] font-black text-neutral-700 uppercase tracking-[0.5em]">2026 INTERVIEWFORGE DYNAMICS • THE RED PILL PROTOCOL</p>
-        </footer>
-      </main>
+      {/* Curriculum */}
+      <section className="border-t border-line py-24 sm:py-32">
+        <Container>
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div className="max-w-xl">
+              <Eyebrow className="mb-3">Curriculum</Eyebrow>
+              <h2 className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.6rem] sm:leading-[1.1]">One place. In order.</h2>
+              <p className="mt-4 text-[16px] leading-relaxed text-fg-muted">No 100-tab chaos. Every section is sequenced, so you always know what&apos;s next.</p>
+            </div>
+            <ButtonLink href="/roadmaps" variant="secondary">See role roadmaps <ArrowRight className="h-4 w-4" /></ButtonLink>
+          </div>
+          <div className="mt-12 divide-y divide-line overflow-hidden rounded-2xl border border-line">
+            {SECTIONS.map((s) => (
+              <Link key={s.dir} href={s.href} className="group flex items-center gap-5 bg-surface px-5 py-5 transition-colors hover:bg-surface-2 sm:px-6">
+                <s.icon className="h-5 w-5 shrink-0 text-fg-subtle group-hover:text-accent" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 font-medium text-fg">
+                    {s.title}
+                    {s.dir === "ai-engineering" && <Badge tone="accent">New</Badge>}
+                  </p>
+                  <p className="truncate text-[13.5px] text-fg-muted">{s.line}</p>
+                </div>
+                <span className="hidden font-mono text-[12.5px] tabular-nums text-fg-subtle sm:block">{counts[s.dir]} lessons</span>
+                <ArrowRight className="h-4 w-4 text-fg-subtle transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            ))}
+            <Link href="/patterns" className="group flex items-center gap-5 bg-surface px-5 py-5 transition-colors hover:bg-surface-2 sm:px-6">
+              <ScanSearch className="h-5 w-5 shrink-0 text-fg-subtle group-hover:text-accent" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-fg">Pattern library</p>
+                <p className="truncate text-[13.5px] text-fg-muted">The recognizable shapes behind most coding questions, each with cues and complexity.</p>
+              </div>
+              <span className="hidden font-mono text-[12.5px] tabular-nums text-fg-subtle sm:block">{PATTERNS.length} patterns</span>
+              <ArrowRight className="h-4 w-4 text-fg-subtle transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </Container>
+      </section>
+
+      {/* Free */}
+      <section className="border-t border-line py-24 sm:py-32">
+        <Container className="max-w-3xl text-center">
+          <Lock className="mx-auto h-5 w-5 text-fg-subtle" aria-hidden="true" />
+          <h2 className="mt-6 text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-5xl sm:leading-[1.05]">
+            The paid stuff, <span className="font-display italic font-normal text-accent">free.</span>
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-fg-muted">
+            AI mock interviews, code review, spaced repetition, study plans. Elsewhere they sit behind subscriptions. Here they don&apos;t. No login, no trial, no upsell. Your progress lives in your browser and exports in one click.
+          </p>
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink href="/dashboard" size="lg">Set your interview date <ArrowRight className="h-4 w-4" /></ButtonLink>
+            <ButtonLink href="/dsa" size="lg" variant="ghost">Just start reading</ButtonLink>
+          </div>
+        </Container>
+      </section>
     </div>
   );
 }
