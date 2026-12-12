@@ -1,6 +1,7 @@
 ---
 title: "HTTP vs HTTPS"
 description: "Master the protocol of the web. Learn the difference between cleartext communication and secure, encrypted data transfer."
+difficulty: beginner
 ---
 
 # 🔒 HTTP vs HTTPS

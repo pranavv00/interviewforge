@@ -1,6 +1,7 @@
 ---
 title: "Merge Sort"
 description: "Master the stable O(n log n) sorting algorithm. Learn the power of recursion and the divide-and-conquer strategy."
+difficulty: intermediate
 ---
 
 # ➗ Merge Sort: Divide and Conquer

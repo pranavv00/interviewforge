@@ -3,6 +3,7 @@ title: "C++ Pass by Value vs Reference"
 description: "Understanding how data is passed to functions and its impact on performance and persistence."
 importance: "🔥 High Frequency"
 emoji: "🔗"
+difficulty: intermediate
 ---
 
 # C++ Pass by Value vs Reference

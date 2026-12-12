@@ -3,6 +3,7 @@ title: "Asyncio & the GIL"
 description: "Concurrency in Python: Threads vs Processes vs Asyncio."
 importance: "🔥 High Frequency"
 emoji: "advanced"
+difficulty: advanced
 ---
 
 # Asyncio & the GIL

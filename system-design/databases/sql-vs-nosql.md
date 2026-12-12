@@ -1,6 +1,7 @@
 ---
 title: "SQL vs NoSQL"
 description: "Master the fundamental database choice. Learn the trade-offs between structured relational data and flexible, high-scale non-relational data."
+difficulty: beginner
 ---
 
 # 🗄️ SQL vs NoSQL: The Great Divide

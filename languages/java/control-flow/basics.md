@@ -1,6 +1,7 @@
 ---
 title: Java Control Flow Basics
 description: Master the logic that drives Java applications. Conditional statements, loops, and branching logic.
+difficulty: beginner
 ---
 
 # Java Control Flow Basics

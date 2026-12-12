@@ -3,6 +3,7 @@ title: "Java Abstraction"
 description: "Abstract classes, partial implementation, and implementation hiding."
 importance: "⭐ Must Know"
 emoji: "🌫️"
+difficulty: beginner
 ---
 
 # Java Abstraction

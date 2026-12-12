@@ -1,6 +1,7 @@
 ---
 title: "Redundancy"
 description: "Master the foundation of reliability. Learn why having duplicates of servers, power, and networks is essential for system survival."
+difficulty: beginner
 ---
 
 # 🔁 Redundancy: The Art of Duplication

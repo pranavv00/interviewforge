@@ -1,6 +1,7 @@
 ---
 title: "Time Complexity"
 description: "Learn how to measure the efficiency of your algorithms and why it matters in high-scale engineering."
+difficulty: beginner
 ---
 
 # ⏳ Time Complexity: Measuring Speed

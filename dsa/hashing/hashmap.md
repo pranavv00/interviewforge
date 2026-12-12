@@ -1,6 +1,7 @@
 ---
 title: "HashMaps & Dictionaries"
 description: "Master the most versatile data structure for constant-time lookups, inserts, and deletions."
+difficulty: beginner
 ---
 
 # 🗺️ HashMaps: Constant Time Mastery

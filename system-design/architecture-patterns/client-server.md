@@ -1,6 +1,7 @@
 ---
 title: "Client-Server Architecture"
 description: "Master the most fundamental distributed architecture. Learn how browsers and apps interact with centralized data centers."
+difficulty: beginner
 ---
 
 # 💻 Client-Server Architecture

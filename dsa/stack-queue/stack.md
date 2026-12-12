@@ -1,6 +1,7 @@
 ---
 title: "Stack"
 description: "Master the Last-In, First-Out (LIFO) data structure. Learn about push, pop, and expression evaluation."
+difficulty: beginner
 ---
 
 # 📚 Stack: Last-In, First-Out (LIFO)

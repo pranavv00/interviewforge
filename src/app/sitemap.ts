@@ -1,45 +1,18 @@
-import { MetadataRoute } from 'next';
-import { getAllContent } from '@/lib/content';
+import type { MetadataRoute } from "next";
+import { getAllBlogs } from "@/lib/blogs";
+import { getContentRoutes } from "@/lib/content";
+import { CONTENT_SECTIONS } from "@/lib/nav";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://interviewforge.com';
-
-  const sections = ['dsa', 'languages', 'system-design', 'roadmaps'];
-  const routes = sections.map((section) => ({
-    url: `${baseUrl}/${section}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }));
-
-  const allContent = sections.flatMap((section) => {
-    const items = getAllContent(section);
-    const flat: any[] = [];
-    
-    const flatten = (nodes: any[]) => {
-      nodes.forEach(node => {
-        flat.push({
-          url: `${baseUrl}/${node.path.replace(/\.md$/, '')}`,
-          lastModified: new Date(),
-          changeFrequency: 'monthly' as const,
-          priority: 0.6,
-        });
-        if (node.children) flatten(node.children);
-      });
-    };
-    
-    flatten(items);
-    return flat;
-  });
-
-  return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 1,
-    },
-    ...routes,
-    ...allContent,
-  ];
+  const paths = new Set([
+    "", "/dashboard", "/roadmaps", "/arena", "/patterns", "/review", "/mock", "/code-review",
+    "/debug", "/stories", "/start", "/reading", "/guides", "/blogs", "/about", "/contact", "/privacy", "/terms",
+  ]);
+  for (const { dir } of CONTENT_SECTIONS) {
+    paths.add("/" + dir);
+    for (const base of getContentRoutes(dir).keys()) paths.add("/" + base);
+  }
+  for (const { slug } of getAllBlogs()) paths.add("/blogs/" + slug);
+  return Array.from(paths, (path) => ({ url: SITE_URL + path }));
 }

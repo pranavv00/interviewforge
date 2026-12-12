@@ -10,6 +10,8 @@ Welcome to the heart of the Interview Forge. This curriculum is designed to take
 ## 🗺️ The Path to Mastery
 
 ### 1. 🏗️ Fundamentals
+- [How to Approach Any Coding Problem](fundamentals/how-to-approach-a-problem)
+- [Big-O for Beginners](fundamentals/reading-big-o)
 - [Time Complexity](fundamentals/time-complexity)
 - [Space Complexity](fundamentals/space-complexity)
 - [Recursion Basics](fundamentals/recursion-basics)

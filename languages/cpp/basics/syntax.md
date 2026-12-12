@@ -3,6 +3,7 @@ title: "C++ Syntax & Basics"
 description: "The core structure of a C++ program, including the main function and basic syntax rules."
 importance: "⭐ Must Know"
 emoji: "🏗️"
+difficulty: beginner
 ---
 
 # C++ Syntax & Basics

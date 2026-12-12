@@ -1,6 +1,7 @@
 ---
 title: "Binary Search"
 description: "Master the most efficient way to search in ordered data. Learn the core logic of O(log n) performance."
+difficulty: beginner
 ---
 
 # 🎯 Binary Search: Divide and Conquer

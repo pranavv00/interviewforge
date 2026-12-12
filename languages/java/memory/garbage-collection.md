@@ -3,6 +3,7 @@ title: "Garbage Collection in Java"
 description: "Automatic memory management, heap generations, and GC algorithms."
 importance: "🔥 High Frequency"
 emoji: "🗑️"
+difficulty: advanced
 ---
 
 # Garbage Collection in Java

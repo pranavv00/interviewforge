@@ -3,6 +3,7 @@ title: "ArrayList in Java"
 description: "The most commonly used dynamic array implementation."
 importance: "⭐ Must Know"
 emoji: "📑"
+difficulty: beginner
 ---
 
 # ArrayList in Java

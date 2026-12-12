@@ -3,6 +3,7 @@ title: "C++ Dynamic Memory"
 description: "Mastering heap allocation with new and delete."
 importance: "🔥 High Frequency"
 emoji: "🏗️"
+difficulty: advanced
 ---
 
 # C++ Dynamic Memory

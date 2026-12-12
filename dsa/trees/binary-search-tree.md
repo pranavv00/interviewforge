@@ -1,6 +1,7 @@
 ---
 title: "Binary Search Tree (BST)"
 description: "Master the tree that keeps itself ordered. Learn how to search, insert, and delete in O(log n) time."
+difficulty: intermediate
 ---
 
 # 🔍 Binary Search Tree (BST)

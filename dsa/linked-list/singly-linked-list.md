@@ -1,6 +1,7 @@
 ---
 title: "Singly Linked List"
 description: "Master the fundamental non-contiguous data structure. Learn about nodes, pointers, and iterative vs. recursive manipulation."
+difficulty: beginner
 ---
 
 # 🔗 Singly Linked List: Chain of Nodes

@@ -1,6 +1,7 @@
 ---
 title: Java Stream API
 description: Master functional-style operations on collections. Filter, map, reduce, and parallel streams.
+difficulty: intermediate
 ---
 
 # Java Stream API

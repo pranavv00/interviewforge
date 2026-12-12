@@ -1,6 +1,7 @@
 ---
 title: "0-1 Knapsack Problem"
 description: "Master the most famous DP problem of all time. Learn how to optimize choices with constraints."
+difficulty: advanced
 ---
 
 # 🎒 The 0-1 Knapsack Problem

@@ -3,6 +3,7 @@ title: "C++ Loops & Iteration"
 description: "Mastering for, while, and do-while loops to handle repetitive tasks."
 importance: "⭐ Must Know"
 emoji: "🔄"
+difficulty: beginner
 ---
 
 # C++ Loops & Iteration

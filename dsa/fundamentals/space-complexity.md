@@ -1,6 +1,7 @@
 ---
 title: "Space Complexity"
 description: "Understanding how much memory your algorithm consumes and how to optimize for limited resources."
+difficulty: beginner
 ---
 
 # 💾 Space Complexity: Memory Efficiency

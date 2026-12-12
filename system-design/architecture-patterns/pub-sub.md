@@ -1,6 +1,7 @@
 ---
 title: "Pub/Sub Pattern"
 description: "Master the communication backbone of distributed systems. Learn how to broadcast messages to multiple subscribers in real-time."
+difficulty: intermediate
 ---
 
 # 📣 Pub/Sub (Publish-Subscribe) Pattern

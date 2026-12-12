@@ -1,6 +1,7 @@
 ---
 title: "String Basics"
 description: "Master the nuances of character sequences, memory management, and common string manipulation algorithms."
+difficulty: beginner
 ---
 
 # 🔤 String Basics: Character Forging

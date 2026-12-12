@@ -3,6 +3,7 @@ title: "SQL Window Functions"
 description: "ROW_NUMBER, RANK, DENSE_RANK, and the OVER clause."
 importance: "⭐ Must Know"
 emoji: "windows"
+difficulty: intermediate
 ---
 
 # SQL Window Functions

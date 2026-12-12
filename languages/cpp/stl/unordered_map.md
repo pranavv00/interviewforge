@@ -3,6 +3,7 @@ title: "C++ STL Unordered Map"
 description: "Mastering hash-table based associative containers for O(1) average time complexity."
 importance: "🔥 High Frequency"
 emoji: "⚡"
+difficulty: intermediate
 ---
 
 # C++ STL Unordered Map

@@ -1,6 +1,7 @@
 ---
 title: "Doubly Linked List"
 description: "Explore bidirectional navigation in linked structures. Learn why two pointers are often better than one."
+difficulty: intermediate
 ---
 
 # 🔁 Doubly Linked List: Bidirectional Power

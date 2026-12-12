@@ -1,108 +1,81 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Silkscreen } from "next/font/google";
-import "./globals.css";
-import Sidebar from "@/components/Sidebar";
-import { getAllContent } from "@/lib/content";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import "./globals.css";
+import TopNav from "@/components/shell/TopNav";
+import CommandPalette from "@/components/shell/CommandPalette";
+import Footer from "@/components/Footer";
+import { themeScript } from "@/components/shell/ThemeToggle";
+import { getSearchIndex } from "@/lib/search-index";
+import { SITE_URL } from "@/lib/site";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const silkscreen = Silkscreen({
-  weight: ["400", "700"],
-  variable: "--font-silkscreen",
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  weight: "400",
+  style: ["normal", "italic"],
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://interviewforge.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Interview Forge | Complete DSA, System Design & Roadmaps",
-    template: "%s | Interview Forge",
+    default: "Interview Forge: DSA, System Design & AI Interview Prep",
+    template: "%s · Interview Forge",
   },
-  description: "From Noob to Cracked Techie. High-performance, structured preparation platform for technical interviews. Learn DSA, System Design, and Frontend/Backend roadmaps.",
-  keywords: ["DSA Patterns", "System Design Interview", "Tech Interview Prep", "Java Interview", "C++ Memory Management", "Software Engineering Roadmaps", "LeetCode Explained"],
+  description:
+    "Free, structured tech interview prep: DSA patterns, system design, AI engineering, plus AI mock interviews, code review and spaced repetition. No login.",
+  keywords: [
+    "DSA patterns", "system design interview", "AI mock interview", "coding interview prep",
+    "LeetCode patterns", "AI engineering interview", "behavioral interview STAR", "spaced repetition",
+  ],
   authors: [{ name: "Interview Forge" }],
-  creator: "Interview Forge",
-  alternates: {
-    canonical: "https://interviewforge.com",
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://interviewforge.com",
     siteName: "Interview Forge",
-    title: "Interview Forge | Cracked the Interview Already?",
-    description: "Structured, high-performance tech interview notes. Stop scrolling, start cracking.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+    title: "Interview Forge: prep that sticks",
+    description: "Structured notes, AI practice partners, and spaced repetition for tech interviews. Free, no login.",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Interview Forge",
-    description: "From Noob to Cracked Techie — Structured. Simple. Powerful.",
-    images: ["/og-image.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  twitter: { card: "summary_large_image", title: "Interview Forge", description: "Prep that sticks. Free, no login." },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf8" },
+  ],
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Interview Forge",
-  "url": "https://interviewforge.com",
-  "logo": "https://interviewforge.com/logo.png",
-  "description": "Premium tech interview preparation platform for DSA and System Design.",
-  "sameAs": [
-    "https://twitter.com/interviewforge",
-    "https://github.com/interviewforge"
-  ]
+  "@type": "WebSite",
+  name: "Interview Forge",
+  url: SITE_URL,
+  description: "Free, structured tech interview preparation with AI practice tools.",
 };
 
-import ClientLayout from "@/components/ClientLayout";
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const dsaItems = getAllContent("dsa");
-  const languagesItems = getAllContent("languages");
-  const roadmapsItems = getAllContent("roadmaps");
-  const systemDesignItems = getAllContent("system-design");
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const searchIndex = getSearchIndex();
 
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${silkscreen.variable} antialiased dark`}
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
     >
-      <body className="w-full min-h-screen bg-black text-white transition-colors overflow-x-hidden">
-        <div className="w-full min-h-screen">
-          <ClientLayout
-            dsaItems={dsaItems}
-            languagesItems={languagesItems}
-            roadmapsItems={roadmapsItems}
-            systemDesignItems={systemDesignItems}
-          >
-            {children}
-          </ClientLayout>
-        </div>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      </head>
+      <body className="min-h-dvh bg-bg text-fg">
+        <TopNav />
+        <main id="main" className="min-h-[70vh]">{children}</main>
+        <Footer />
+        <CommandPalette items={searchIndex} />
         <Analytics />
       </body>
     </html>

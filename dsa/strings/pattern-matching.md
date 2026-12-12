@@ -1,6 +1,7 @@
 ---
 title: "Pattern Matching"
 description: "Master the algorithms used by text editors and search engines to find snippets of text within large documents."
+difficulty: advanced
 ---
 
 # 🔍 Pattern Matching: Searching Text

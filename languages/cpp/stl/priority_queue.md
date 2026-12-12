@@ -3,6 +3,7 @@ title: "C++ STL Priority Queue"
 description: "Mastering heap-based containers for efficient maximum/minimum element retrieval."
 importance: "🔥 High Frequency"
 emoji: "🏔️"
+difficulty: intermediate
 ---
 
 # C++ STL Priority Queue

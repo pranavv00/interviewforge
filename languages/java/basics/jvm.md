@@ -3,6 +3,7 @@ title: "JVM Architecture"
 description: "How Java code is executed and how memory is managed."
 importance: "🔥 High Frequency"
 emoji: "⚙️"
+difficulty: intermediate
 ---
 
 # JVM Architecture

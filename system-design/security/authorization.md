@@ -1,6 +1,7 @@
 ---
 title: "Authorization"
 description: "Master the logic of access control. Learn about RBAC, ABAC, and how to define what a user is allowed to do within a system."
+difficulty: intermediate
 ---
 
 # 🛂 Authorization (AuthZ)

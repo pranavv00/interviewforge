@@ -1,6 +1,7 @@
 ---
 title: "Self-Balancing Trees"
 description: "Understand the theory behind the world's most robust trees. Learn how AVL and Red-Black trees prevent performance degradation."
+difficulty: advanced
 ---
 
 # ⚖️ Self-Balancing Trees: Theory Only

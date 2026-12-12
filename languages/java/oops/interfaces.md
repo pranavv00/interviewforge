@@ -3,6 +3,7 @@ title: "Java Interfaces"
 description: "Defining contracts, multiple inheritance of type, and default methods."
 importance: "🔥 High Frequency"
 emoji: "📑"
+difficulty: intermediate
 ---
 
 # Java Interfaces

@@ -1,6 +1,7 @@
 ---
 title: "Quick Sort"
 description: "Master the most widely used sorting algorithm. Learn about pivots, partitioning schemes, and the balance of speed vs. memory."
+difficulty: intermediate
 ---
 
 # ⚡ Quick Sort: The Speed King

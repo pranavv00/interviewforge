@@ -1,6 +1,7 @@
 ---
 title: "Fault Tolerance"
 description: "Master the art of system survival. Learn how to design systems that continue to operate even when components fail."
+difficulty: intermediate
 ---
 
 # 🛡️ Fault Tolerance

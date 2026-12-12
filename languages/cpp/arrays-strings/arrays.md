@@ -3,6 +3,7 @@ title: "C++ Arrays"
 description: "Fixed-size collections of elements of the same type stored in contiguous memory."
 importance: "⭐ Must Know"
 emoji: "📊"
+difficulty: beginner
 ---
 
 # C++ Arrays

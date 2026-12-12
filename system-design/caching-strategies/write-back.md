@@ -1,6 +1,7 @@
 ---
 title: "Write-Back (Write-Behind) Cache"
 description: "Master high-speed write performance. Learn how to buffer writes in memory and sync them to the database asynchronously."
+difficulty: intermediate
 ---
 
 # 💨 Write-Back (Write-Behind) Cache

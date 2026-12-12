@@ -3,6 +3,7 @@ title: "SQL Indexing & Performance"
 description: "How indexes work, B-Trees vs Hash, and query optimization."
 importance: "🔥 High Frequency"
 emoji: "performance"
+difficulty: intermediate
 ---
 
 # SQL Indexing & Performance

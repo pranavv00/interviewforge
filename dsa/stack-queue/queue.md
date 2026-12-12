@@ -1,6 +1,7 @@
 ---
 title: "Queue"
 description: "Master the First-In, First-Out (FIFO) data structure. Learn about enqueuing, dequeuing, and breadth-first strategies."
+difficulty: beginner
 ---
 
 # 🎟️ Queue: First-In, First-Out (FIFO)

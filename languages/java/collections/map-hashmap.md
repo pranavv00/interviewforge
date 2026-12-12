@@ -3,6 +3,7 @@ title: "HashMap in Java"
 description: "Key-value pair storage, hashing mechanism, and collision handling."
 importance: "🔥 High Frequency"
 emoji: "🗺️"
+difficulty: intermediate
 ---
 
 # HashMap in Java

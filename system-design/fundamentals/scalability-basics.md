@@ -1,6 +1,7 @@
 ---
 title: "Scalability Basics"
 description: "Learn how systems handle growth. Understand the fundamental concepts of vertical vs horizontal scaling and elasticity."
+difficulty: beginner
 ---
 
 # 📈 Scalability Basics

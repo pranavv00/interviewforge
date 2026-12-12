@@ -1,6 +1,7 @@
 ---
 title: "Sliding Window"
 description: "Effortlessly solve subarray and substring problems by maintaining a window that slides across the collection."
+difficulty: intermediate
 ---
 
 # 🪟 Sliding Window: Optimal Subarrays

@@ -1,6 +1,7 @@
 ---
 title: "DP: Memoization vs Tabulation"
 description: "Master the two ways of thinking in DP. Learn the difference between Top-Down and Bottom-Up approaches."
+difficulty: intermediate
 ---
 
 # 🧠 DP: Remembering the Past

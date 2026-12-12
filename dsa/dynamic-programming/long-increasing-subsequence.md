@@ -1,6 +1,7 @@
 ---
 title: "Longest Increasing Subsequence"
 description: "Master the LIS pattern. Learn how to find the longest chain of numbers in O(n^2) and O(n log n)."
+difficulty: advanced
 ---
 
 # 📈 Longest Increasing Subsequence (LIS)

@@ -1,6 +1,7 @@
 ---
 title: "Database Indexing"
 description: "Learn how to make your queries 100x faster. Master B-Trees, Hash Indexes, and the cost of indexing."
+difficulty: intermediate
 ---
 
 # 📖 Database Indexing: Fast Lookups

@@ -1,6 +1,7 @@
 ---
 title: "Database Sharding"
 description: "Master horizontal scaling for data. Learn how to split massive databases across multiple servers using Shard Keys."
+difficulty: intermediate
 ---
 
 # 🔪 Database Sharding: Partitioning Data

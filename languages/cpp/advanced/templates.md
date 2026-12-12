@@ -3,6 +3,7 @@ title: "C++ Templates"
 description: "Mastering generic programming to write code that works with any data type."
 importance: "⭐ Must Know"
 emoji: "🧩"
+difficulty: advanced
 ---
 
 # C++ Templates

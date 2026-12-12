@@ -3,6 +3,7 @@ title: "C++ Operators"
 description: "Arithmetic, relational, logical, and bitwise operators in C++."
 importance: "⭐ Must Know"
 emoji: "➗"
+difficulty: beginner
 ---
 
 # C++ Operators

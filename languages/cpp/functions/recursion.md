@@ -3,6 +3,7 @@ title: "C++ Recursion"
 description: "How functions call themselves to solve complex problems with elegant code."
 importance: "🔥 High Frequency"
 emoji: "🧩"
+difficulty: beginner
 ---
 
 # C++ Recursion

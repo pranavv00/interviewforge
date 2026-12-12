@@ -1,6 +1,7 @@
 ---
 title: "CDN (Content Delivery Network)"
 description: "Learn how to cache content globally. Understand how CDNs reduce latency by bringing data closer to the user."
+difficulty: beginner
 ---
 
 # 🌐 CDN: Content Delivery Network

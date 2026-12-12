@@ -3,6 +3,7 @@ title: "C++ Data Types"
 description: "Understanding primitives, modifiers, and memory allocation for variables."
 importance: "⭐ Must Know"
 emoji: "🔢"
+difficulty: beginner
 ---
 
 # C++ Data Types

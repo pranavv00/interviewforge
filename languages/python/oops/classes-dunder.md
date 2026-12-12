@@ -3,6 +3,7 @@ title: "Python OOPs & Dunder Methods"
 description: "Classes, Inheritance, and the magic of double underscores."
 importance: "⭐ Must Know"
 emoji: "objects"
+difficulty: intermediate
 ---
 
 # Python OOPs & Dunder Methods

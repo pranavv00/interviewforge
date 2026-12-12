@@ -1,6 +1,7 @@
 ---
 title: "Prefix Sum"
 description: "A powerful pre-computation technique to solve range query problems in constant time."
+difficulty: intermediate
 ---
 
 # ➕ Prefix Sum: Pre-computation Power

@@ -3,6 +3,7 @@ title: "Java Collections Overview"
 description: "The hierarchy of the Collections Framework and why it's used."
 importance: "⭐ Must Know"
 emoji: "📚"
+difficulty: beginner
 ---
 
 # Java Collections Overview

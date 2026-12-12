@@ -12,6 +12,7 @@ Welcome to the System Design Forge. This curriculum is designed to transform you
 ## 🗺️ The Path to Mastery
 
 ### 1. 🏗️ Fundamentals
+- [How the Web Works (for Beginners)](fundamentals/how-the-web-works)
 - [What is System Design?](fundamentals/what-is-system-design)
 - [Scalability Basics](fundamentals/scalability-basics)
 - [Latency vs Throughput](fundamentals/latency-vs-throughput)

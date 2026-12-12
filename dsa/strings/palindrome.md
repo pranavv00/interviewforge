@@ -1,6 +1,7 @@
 ---
 title: "Palindrome Mastery"
 description: "From simple two-pointer checks to Manacher's Algorithm, learn how to handle palindromic subsequences and substrings."
+difficulty: intermediate
 ---
 
 # 🔁 Palindromes: Symmetrical Beauty

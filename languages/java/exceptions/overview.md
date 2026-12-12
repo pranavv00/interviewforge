@@ -3,6 +3,7 @@ title: "Java Exception Handling"
 description: "Checked vs Unchecked exceptions, try-catch-finally, and custom exceptions."
 importance: "⭐ Must Know"
 emoji: "⚠️"
+difficulty: beginner
 ---
 
 # Java Exception Handling

@@ -1,6 +1,7 @@
 ---
 title: "Forward vs Reverse Proxies"
 description: "Master the intermediaries of the internet. Learn the difference between protecting the client and protecting the server."
+difficulty: beginner
 ---
 
 # 🕵️ Proxies: The Middlemen

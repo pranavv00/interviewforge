@@ -1,6 +1,7 @@
 ---
 title: "Authentication"
 description: "Master the logic of digital identity. Learn how to verify who a user is using passwords, tokens, and multi-factor systems."
+difficulty: beginner
 ---
 
 # 🔑 Authentication (AuthN)

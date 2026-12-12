@@ -3,6 +3,7 @@ title: "C++ Memory Pointers"
 description: "Advanced pointers, memory addresses, and arithmetic."
 importance: "🔥 High Frequency"
 emoji: "🧠"
+difficulty: advanced
 ---
 
 # C++ Memory Pointers

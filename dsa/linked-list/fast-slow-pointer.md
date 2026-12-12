@@ -1,6 +1,7 @@
 ---
 title: "Fast & Slow Pointers"
 description: "Master the 'Hare and Tortoise' technique to solve cycle detection and midpoint problems efficiently."
+difficulty: intermediate
 ---
 
 # 🐇🐢 Fast & Slow Pointers: The Hare and Tortoise

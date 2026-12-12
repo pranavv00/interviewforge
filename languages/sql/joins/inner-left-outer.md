@@ -3,6 +3,7 @@ title: "SQL Joins: Combining Data"
 description: "Inner, Left, Right, and Full Outer Joins explained with Venn diagrams."
 importance: "🔥 High Frequency"
 emoji: "joins"
+difficulty: beginner
 ---
 
 # SQL Joins: Combining Data

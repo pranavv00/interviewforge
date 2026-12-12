@@ -1,6 +1,7 @@
 ---
 title: "Caching"
 description: "Master the art of speed. Learn how to reduce database load and server latency by storing frequently accessed data in memory."
+difficulty: beginner
 ---
 
 # ⚡ Caching: The Need for Speed

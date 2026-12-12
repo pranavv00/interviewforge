@@ -1,6 +1,7 @@
 ---
 title: "Message Queue"
 description: "Master asynchronous communication. Learn how to decouple services and handle traffic spikes by buffering tasks."
+difficulty: beginner
 ---
 
 # 📬 Message Queue: Asynchronous Mastery

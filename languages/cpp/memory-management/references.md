@@ -3,6 +3,7 @@ title: "C++ Memory References"
 description: "Understanding aliases and safer memory access without pointers."
 importance: "⭐ Must Know"
 emoji: "🔗"
+difficulty: intermediate
 ---
 
 # C++ Memory References

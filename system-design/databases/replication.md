@@ -1,6 +1,7 @@
 ---
 title: "Database Replication"
 description: "Master high availability for your data. Learn how to keep multiple copies of your database synchronized across servers."
+difficulty: intermediate
 ---
 
 # 👯 Database Replication: Safety in Numbers

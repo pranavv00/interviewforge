@@ -1,6 +1,7 @@
 ---
 title: "Subsets & Permutations"
 description: "Master the fundamental backtracking questions. Learn how to generate combinations and orderings."
+difficulty: intermediate
 ---
 
 # 🌲 Subsets & Permutations: Choosing Paths

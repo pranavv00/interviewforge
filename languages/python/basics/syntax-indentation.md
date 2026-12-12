@@ -3,6 +3,7 @@ title: "Python Syntax & Indentation"
 description: "Why indentation matters and Python's philosophy (PEP 8)."
 importance: "⭐ Must Know"
 emoji: "🐍"
+difficulty: beginner
 ---
 
 # Python Syntax & Indentation

@@ -1,6 +1,7 @@
 ---
 title: "SQL Advanced: Recursive CTEs"
 description: Master hierarchical data processing in SQL. Navigating organizational charts and complex graph structures.
+difficulty: advanced
 ---
 
 # SQL Advanced: Recursive CTEs

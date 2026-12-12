@@ -3,6 +3,7 @@ title: "C++ Lambda Functions"
 description: "Understanding anonymous functions for concise and powerful functional programming."
 importance: "🔥 High Frequency"
 emoji: "λ"
+difficulty: intermediate
 ---
 
 # C++ Lambda Functions

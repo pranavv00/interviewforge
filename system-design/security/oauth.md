@@ -1,6 +1,7 @@
 ---
 title: "OAuth 2.0 & OpenID Connect"
 description: "Master the protocol of delegation. Learn how to let 'App A' access data from 'App B' without sharing your password."
+difficulty: intermediate
 ---
 
 # 🔐 OAuth 2.0 & OIDC

@@ -3,6 +3,7 @@ title: "C++ STL Map"
 description: "Understanding ordered associative containers using key-value pairs."
 importance: "🔥 High Frequency"
 emoji: "🗺️"
+difficulty: intermediate
 ---
 
 # C++ STL Map

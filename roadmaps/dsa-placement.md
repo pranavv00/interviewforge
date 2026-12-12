@@ -1,6 +1,6 @@
 ---
-title: DSA + Placement Roadmap
-description: The definitive guide to mastering data structures and algorithms, specifically optimized for top-tier product company interviews. Move from brute force to optimal solutions.
+title: DSA and placement roadmap
+description: Work from complexity analysis to graph traversal and dynamic programming, then rehearse in mock interviews.
 ---
 
 ## 🏗️ Phase 1: The Foundation (Language & Complexity)

@@ -3,6 +3,7 @@ title: "C++ Encapsulation"
 description: "Wrapping data and functions into a single unit and restricting access."
 importance: "⭐ Must Know"
 emoji: "🔒"
+difficulty: beginner
 ---
 
 # C++ Encapsulation

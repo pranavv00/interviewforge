@@ -3,6 +3,7 @@ title: "Java Data Types"
 description: "Understanding primitives vs wrapper classes and memory allocation."
 importance: "⭐ Must Know"
 emoji: "🔢"
+difficulty: beginner
 ---
 
 # Java Data Types

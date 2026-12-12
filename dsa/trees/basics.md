@@ -1,6 +1,7 @@
 ---
 title: "Trees Basics"
 description: "Master the hierarchical data structure that rules the tech world. Learn about nodes, edges, and the vocabulary of trees."
+difficulty: beginner
 ---
 
 # 🌳 Tree Basics: Hierarchical mastery

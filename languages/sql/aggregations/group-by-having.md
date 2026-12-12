@@ -3,6 +3,7 @@ title: "Aggregation: GROUP BY & HAVING"
 description: "How to summarize data and filter grouped results."
 importance: "⭐ Must Know"
 emoji: "aggregations"
+difficulty: beginner
 ---
 
 # Aggregation: GROUP BY & HAVING

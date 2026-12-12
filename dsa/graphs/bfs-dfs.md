@@ -1,6 +1,7 @@
 ---
 title: "Graph BFS & DFS"
 description: "Master the two pillars of graph traversal. Learn how to search for paths and visit every node in a network."
+difficulty: intermediate
 ---
 
 # 🚶 Graph Traversals: BFS & DFS

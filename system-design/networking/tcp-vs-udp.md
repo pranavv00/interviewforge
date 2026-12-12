@@ -1,6 +1,7 @@
 ---
 title: "TCP vs UDP"
 description: "Master the protocols of data transport. Learn the trade-offs between reliable, ordered delivery and fast, best-effort streaming."
+difficulty: intermediate
 ---
 
 # 🚄 TCP vs UDP

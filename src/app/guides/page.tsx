@@ -1,260 +1,246 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { 
-  BookOpen, 
-  Code2, 
-  Layers, 
-  Zap, 
-  ArrowRight,
-  TrendingUp,
-  Target,
-  CheckCircle2,
-  ChevronRight,
-  Sparkles,
-  Search,
-  Globe,
-  ShieldCheck,
-  Terminal,
-  ExternalLink,
-  MessageSquare,
-  Layout,
-  Cpu,
-  Bookmark
-} from "lucide-react";
-import { motion, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
-import { useProgress } from "@/lib/useProgress";
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ButtonLink, Card, Container, Eyebrow, PageHeader } from "@/components/ui";
 
-function SpotlightCard({ children, className, delay = 0 }: { children: React.ReactNode, className?: string, delay?: number }) {
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+export const metadata: Metadata = {
+  title: "Technical interview guides and study plans",
+  description: "See how eight interview rounds are scored, what tends to go wrong and how to prepare in 4, 8 or 12 weeks.",
+  alternates: { canonical: "/guides" },
+};
 
-  function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay, duration: 0.5 }}
-      onMouseMove={handleMouseMove}
-      className={`group relative surface-card glint overflow-hidden ${className}`}
-    >
-      <motion.div
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 transition duration-300 group-hover:opacity-100"
-        style={{
-          background: useMotionTemplate`
-            radial-gradient(
-              650px circle at ${mouseX}px ${mouseY}px,
-              rgba(59, 130, 246, 0.1),
-              transparent 80%
-            )
-          `,
-        }}
-      />
-      <div className="relative z-10">{children}</div>
-    </motion.div>
-  );
-}
-
-const resourceCategories = [
+const rounds = [
   {
-    title: "DSA Masterclass",
-    icon: <Zap className="w-6 h-6 text-blue-500" />,
-    description: "Foundational patterns and high-frequency problem sets curated by industry veterans.",
-    resources: [
-      { name: "NeetCode 150", link: "https://neetcode.io/practice", desc: "The definitive blind-75 expansion." },
-      { name: "Striver's SDE Sheet", link: "https://takeuforward.org/interviews/strivers-sde-sheet-top-coding-interview-problems/", desc: "Comprehensive top-tier coverage." },
-      { name: "Sean Prashad's Patterns", link: "https://seanprashad.com/leetcode-patterns/", desc: "Stable, community-vetted mapping for pattern recognition." }
-    ]
+    id: "assessment",
+    title: "Online assessment",
+    tests: "Can you turn a written prompt into working code under a time limit? Read every task before you decide where to spend your first 20 minutes.",
+    scored: "Hidden tests check correctness. Large inputs can expose a solution that exceeds the time or memory limit.",
+    pitfalls: "Spending the whole round on one hard task, or skipping empty inputs, duplicates and maximum sizes.",
+    practice: [
+      ["Spot patterns on a timer", "/patterns"],
+      ["Try two array problems back to back", "/dsa/arrays"],
+    ],
   },
   {
-    title: "System Design Core",
-    icon: <Layers className="w-6 h-6 text-purple-500" />,
-    description: "Architectural blueprints and scalability principles for modern distributed systems.",
-    resources: [
-      { name: "System Design Primer", link: "https://github.com/donnemartin/system-design-primer", desc: "The open-source gold standard." },
-      { name: "ByteByteGo", link: "https://bytebytego.com/", desc: "Alex Xu's visual system breakdowns." },
-      { name: "High Scalability", link: "http://highscalability.com/", desc: "Real-world tech stacks dissected." }
-    ]
+    id: "coding",
+    title: "DSA coding",
+    tests: "Can you explain why an algorithm works while you write it? Start with a simple solution and identify the repeated work you can remove.",
+    scored: "Interviewers listen for a clear invariant, a reason to choose the data structure, correct code and a time and space analysis.",
+    pitfalls: "Naming a pattern without checking its assumptions. For example, a window that shrinks when the sum gets too large can fail with negative numbers.",
+    practice: [
+      ["Trace a sliding window", "/dsa/arrays/sliding-window"],
+      ["Explain a solution in a mock", "/mock"],
+    ],
   },
   {
-    title: "Behavioral & HR",
-    icon: <MessageSquare className="w-6 h-6 text-emerald-500" />,
-    description: "Human-centric engineering. STAR method guides and cultural fit mastery.",
-    resources: [
-      { name: "The STAR Method", link: "https://www.themuse.com/advice/star-method-interview-question", desc: "Framework for storytelling." },
-      { name: "Tech Interview Handbook", link: "https://www.techinterviewhandbook.org/behavioral-interview-questions/", desc: "Community-driven HR prep." },
-      { name: "Exponent", link: "https://www.tryexponent.com/", desc: "Mock interviews and behavioral tracks." }
-    ]
+    id: "ai-coding",
+    title: "AI-assisted coding",
+    tests: "In this newer 2026 format, you may use an AI assistant. Confirm the rules first. Break the task into pieces and decide what to delegate.",
+    scored: "Show your decomposition, give the assistant a precise prompt, verify its output with your own tests and debug any failures out loud.",
+    pitfalls: "Pasting the whole spec into a prompt, trusting generated tests or accepting a library call you cannot explain.",
+    practice: [
+      ["Request a review and test each suggestion", "/code-review"],
+      ["Find a bug in unfamiliar code", "/debug"],
+    ],
   },
   {
-    title: "Low Level & OS",
-    icon: <Cpu className="w-6 h-6 text-amber-500" />,
-    description: "Memory management, concurrency, and performance optimization internals.",
-    resources: [
-      { name: "Operating Systems Three Easy Pieces", link: "https://pages.cs.wisc.edu/~remzi/OSTEP/", desc: "The industry standard for OS internals." },
-      { name: "C++ References", link: "https://en.cppreference.com/w/", desc: "Standard library internals for C++ hackers." },
-      { name: "Concurrency in Go", link: "https://www.oreilly.com/library/view/concurrency-in-go/9781491941294/", desc: "Modern distributed language internals." }
-    ]
-  }
+    id: "debugging",
+    title: "Debugging and code comprehension",
+    tests: "Can you read unfamiliar code and locate a fault? Predict the output for a small input, then trace where the actual state first diverges.",
+    scored: "A reproducible failure, a testable hypothesis, a small fix and a regression test all count. Explain which evidence ruled out other causes.",
+    pitfalls: "Changing several things at once, fixing only the sample input or rewriting working code before reproducing the bug.",
+    practice: [
+      ["Trace a debugging drill", "/debug"],
+      ["Check the fix in code review", "/code-review"],
+    ],
+  },
+  {
+    id: "system-design",
+    title: "System design",
+    tests: "For mid-level and senior roles, expect to turn an open-ended request into a service. Start with a user action, traffic estimates and a latency target.",
+    scored: "Connect each design choice to a constraint. Walk through a read and a write, then explain what happens if a dependency fails.",
+    pitfalls: "Drawing caches and queues before locating a bottleneck, or skipping data consistency and recovery.",
+    practice: [
+      ["Study the building blocks", "/system-design"],
+      ["Design a URL shortener", "/system-design/real-world-systems/url-shortener"],
+    ],
+  },
+  {
+    id: "object-design",
+    title: "Low-level and object-oriented design",
+    tests: "Can you model rules in code that is easy to change? Sketch a booking system, then add cancellations or a second pricing policy.",
+    scored: "Show who owns each piece of state, how callers use the public interface and how tests prevent invalid transitions such as a double booking.",
+    pitfalls: "Starting with a design pattern, giving one class every responsibility or forgetting what happens when two requests arrive together.",
+    practice: [
+      ["Review classes in your language", "/languages"],
+      ["Get feedback on a small implementation", "/code-review"],
+    ],
+  },
+  {
+    id: "behavioral",
+    title: "Behavioral",
+    tests: "How do you work with others when the answer is unclear? Pick one real disagreement and tell it in four parts — situation, task, action and result (STAR).",
+    scored: "Make your own decision clear. Explain whose input changed your thinking, what happened and what you learned.",
+    pitfalls: "Speaking only in terms of “we,” spending too long on background or giving a tidy ending with no evidence.",
+    practice: [
+      ["Draft a STAR story", "/stories"],
+      ["Rehearse follow-up questions", "/mock"],
+    ],
+  },
+  {
+    id: "hiring-manager",
+    title: "Hiring manager",
+    tests: "Can you take responsibility at the scope this role needs? Choose a project where you had to trade off speed, quality and team capacity.",
+    scored: "Connect your decisions to the outcome for users or colleagues. Explain what you owned, what you delegated and why this role fits your next step.",
+    pitfalls: "Reciting a résumé, claiming a team result without explaining your part or leaving no time to ask how the team defines success.",
+    practice: [
+      ["Outline a project decision", "/stories"],
+      ["Practice a two-minute project walkthrough", "/mock"],
+    ],
+  },
+] as const;
+
+const plans = [
+  [
+    ["Time two array problems and identify the slowest step.", "/dsa/arrays"],
+    ["Drill missed patterns and explain each choice aloud.", "/patterns"],
+    ["Trace two bugs and write a regression test for each.", "/debug"],
+    ["Run a mock, then repeat the lowest-scoring part.", "/mock"],
+  ],
+  [
+    ["Solve one problem aloud to set a baseline.", "/mock"],
+    ["Compare two pointers with a sliding window.", "/dsa/arrays"],
+    ["Trace tree traversals and graph searches by hand.", "/dsa"],
+    ["Revisit missed patterns without looking at notes.", "/review"],
+    ["Find an off-by-one error and test the boundary.", "/debug"],
+    ["Sketch a service and walk through a failed write.", "/system-design"],
+    ["Draft stories about conflict, failure and ownership.", "/stories"],
+    ["Run a full mock and retest one weak area.", "/mock"],
+  ],
+  [
+    ["Choose one language and implement a stack and a queue.", "/languages"],
+    ["Compare array scans and hash lookups on the same input.", "/dsa"],
+    ["Drill window, pointer and prefix sum prompts.", "/patterns"],
+    ["Write recursive and iterative tree traversals.", "/dsa/trees"],
+    ["Use BFS and DFS on the same graph.", "/dsa/graphs"],
+    ["Define a state and recurrence for two DP problems.", "/dsa/dynamic-programming"],
+    ["Redo due problems from memory and explain the pattern.", "/review"],
+    ["Reproduce three failures before editing any code.", "/debug"],
+    ["Model a booking API and verify the suggested changes.", "/code-review"],
+    ["Estimate traffic and design a URL shortener.", "/system-design"],
+    ["Rehearse one project win and one difficult trade-off.", "/stories"],
+    ["Take two mocks and compare feedback on the same skill.", "/mock"],
+  ],
+] as const;
+
+const references = [
+  ["NeetCode 150", "https://neetcode.io/practice"],
+  ["System Design Primer", "https://github.com/donnemartin/system-design-primer"],
+  ["Behavioral questions", "https://www.techinterviewhandbook.org/behavioral-interview-questions/"],
+  ["Operating Systems: Three Easy Pieces", "https://pages.cs.wisc.edu/~remzi/OSTEP/"],
 ];
 
-export default function GuidesPage() {
-  const globalMouseX = useMotionValue(0);
-  const globalMouseY = useMotionValue(0);
-  const sprX = useSpring(globalMouseX, { damping: 30, stiffness: 200 });
-  const sprY = useSpring(globalMouseY, { damping: 30, stiffness: 200 });
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      globalMouseX.set(e.clientX);
-      globalMouseY.set(e.clientY);
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [globalMouseX, globalMouseY]);
-
+function StudyPlans() {
   return (
-    <div className="relative min-h-screen  pb-60">
-      {/* Ambient Glow */}
-      <motion.div 
-        style={{ left: sprX, top: sprY }}
-        className="fixed w-[800px] h-[800px] bg-blue-500/5 blur-[160px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2 z-0"
-      />
-
-      <div className="relative z-10 space-y-32 max-w-7xl mx-auto px-6">
-        {/* Hero Section */}
-        <section className="pt-32 lg:pt-48">
-          <div className="text-center space-y-8">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 glass rounded-full text-blue-500 font-black text-[10px] uppercase tracking-[0.5em] mb-4 border-white/5"
-            >
-              <Bookmark className="w-3.5 h-3.5" />
-              Intelligence Repository
-            </motion.div>
-            
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-6xl lg:text-[100px] font-black text-white tracking-tighter leading-[0.9]"
-            >
-              Mastery <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-200 via-white to-neutral-500">
-                Catalog.
-              </span>
-            </motion.h1>
-            
-            <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              className="text-xl text-neutral-500 font-medium max-w-2xl mx-auto leading-relaxed"
-            >
-              Curated resource vectors for those who take technical mastery personally. 
-              <br /><span className="text-white italic">&quot;Good is the enemy of Great.&quot;</span>
-            </motion.p>
-          </div>
-        </section>
-
-        {/* Bento Grid layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {resourceCategories.map((category, i) => (
-            <SpotlightCard 
-              key={category.title} 
-              delay={i * 0.1}
-              className={`p-10 lg:col-span-${i % 3 === 0 ? '8' : '4'} flex flex-col justify-between min-h-[400px]`}
-            >
-              <div className="space-y-8">
-                <div className="flex items-center gap-6">
-                  <div className="w-16 h-16 rounded-[24px] glass flex items-center justify-center shadow-2xl group-hover:rotate-3 transition-transform duration-700">
-                    {category.icon}
-                  </div>
-                  <div>
-                    <h3 className="text-3xl font-black text-white tracking-tighter">{category.title}</h3>
-                    <p className="text-[10px] uppercase font-black tracking-[0.2em] text-neutral-600 mt-1">Resource Vector Alpha</p>
-                  </div>
-                </div>
-                
-                <p className="text-neutral-500 font-medium leading-relaxed max-w-md">{category.description}</p>
-                
-                <div className="space-y-4 pt-6">
-                  {category.resources.map(res => (
-                    <a 
-                      key={res.name} 
-                      href={res.link} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-start justify-between p-4 glass rounded-2xl hover:bg-white/5 transition-all group/item border-white/5"
-                    >
-                      <div className="space-y-1">
-                        <p className="text-sm font-black text-white flex items-center gap-2">
-                          {res.name}
-                          <ExternalLink className="w-3 h-3 opacity-30 group-hover/item:opacity-100 transition-opacity" />
-                        </p>
-                        <p className="text-[11px] text-neutral-600 font-medium">{res.desc}</p>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-neutral-800 group-hover/item:text-white transition-colors mt-1" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </SpotlightCard>
-          ))}
-
-          {/* Special "Submit" Bento Card */}
-          <SpotlightCard delay={0.5} className="lg:col-span-12 p-16 bg-blue-600 border-none flex flex-col items-center text-center relative overflow-hidden group">
-             <div className="relative z-10 space-y-6">
-                <div className="w-20 h-20 bg-white rounded-[32px] flex items-center justify-center mx-auto shadow-2xl group-hover:scale-110 transition-transform">
-                   <Code2 className="w-10 h-10 text-black" />
-                </div>
-                <h4 className="text-4xl font-black text-white tracking-tighter">Forge Collaborative Intelligence</h4>
-                <p className="text-white/80 font-medium text-lg max-w-xl mx-auto">Found a high-signal resource that belongs here? Join our grid and help others scale.</p>
-                <a 
-                  href="mailto:gawandepranav27@gmail.com?subject=Forge Resource Vector Submission" 
-                  className="px-12 py-4 bg-white text-black text-xs font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-neutral-100 transition-all active:scale-95 inline-block"
-                >
-                  Submit Resource Vector
-                </a>
-             </div>
-             <Activity className="absolute bottom-0 right-0 w-80 h-80 text-white opacity-5 -mr-20 -mb-20 group-hover:rotate-12 transition-transform duration-1000" />
-          </SpotlightCard>
-        </div>
-
-        {/* Footer Engagement */}
-        <section className="text-center pb-40">
-           <p className="text-[10px] font-black uppercase tracking-[0.5em] text-neutral-600 mb-8">End of Catalog</p>
-           <Link href="/" className="inline-flex items-center gap-3 text-white font-black uppercase tracking-widest text-xs hover:gap-5 transition-all">
-             <ChevronRight className="rotate-180" /> Return to Command Center
-           </Link>
-        </section>
-      </div>
-    </div>
+    <section id="plans" className="border-t border-line py-9">
+      <h2 className="text-2xl font-semibold tracking-[-0.025em]">Weekly study plans</h2>
+      <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">
+        Pick the time you have left. Start each session with your{" "}
+        <Link href="/review" className="text-fg underline decoration-accent underline-offset-4">review queue</Link>.
+        Swap a week for a round your recruiter has confirmed.
+      </p>
+      <Card className="mt-6 divide-y divide-line">
+        {plans.map((weeks) => (
+          <details key={weeks.length} name="study-plan" open={weeks.length === 4} className="group px-4 sm:px-6">
+            <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-medium [&::-webkit-details-marker]:hidden">
+              {weeks.length}-week plan
+              <ChevronDown aria-hidden className="size-4 text-fg-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <ol className="divide-y divide-line pb-3">
+              {weeks.map(([task, href], index) => (
+                <li key={task}>
+                  <Link className="flex items-baseline gap-3 py-3 text-sm leading-relaxed text-fg-muted hover:text-fg" href={href}>
+                    <span className="w-14 shrink-0 font-mono text-xs">Week {index + 1}</span>
+                    <span className="flex-1">{task}</span>
+                    <ArrowRight aria-hidden className="size-3.5 shrink-0 self-center" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </details>
+        ))}
+      </Card>
+    </section>
   );
 }
 
-function Activity(props: any) {
+export default function GuidesPage() {
   return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-    </svg>
+    <Container className="pt-8 sm:pt-14">
+      <PageHeader
+        eyebrow="Interview guides"
+        title="What each interview round tests"
+        description="Use the rounds on your schedule to choose what to practice. Formats and scoring vary by team, so ask your recruiter about timing and allowed tools."
+        actions={<ButtonLink variant="secondary" href="#plans">Weekly plans <ArrowDown aria-hidden className="size-4" /></ButtonLink>}
+      />
+      <div className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <div>
+          <div className="border-t border-line pt-6 lg:sticky lg:top-20">
+            <Eyebrow className="mb-3">Jump to a round</Eyebrow>
+            <ol className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-1">
+              {rounds.map(({ id, title }, index) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="flex gap-3 py-2 text-sm text-fg-muted hover:text-fg">
+                    <span aria-hidden className="font-mono text-xs leading-5">0{index + 1}</span>{title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        <div className="min-w-0">
+          {rounds.map(({ id, title, tests, scored, pitfalls, practice }, index) => (
+            <section id={id} key={id} className="border-t border-line py-8 first:pt-6">
+              <h2 className="flex items-baseline gap-3 text-2xl font-semibold tracking-[-0.025em]">
+                <span aria-hidden className="font-mono text-sm font-normal text-fg-muted">0{index + 1}</span>{title}
+              </h2>
+              <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed">{tests}</p>
+              <dl className="mt-5 grid gap-4 text-sm leading-relaxed sm:grid-cols-2 sm:gap-7">
+                <div>
+                  <dt className="font-medium">How it’s scored</dt>
+                  <dd className="mt-1 text-fg-muted">{scored}</dd>
+                </div>
+                <div>
+                  <dt className="font-medium">Common mistakes</dt>
+                  <dd className="mt-1 text-fg-muted">{pitfalls}</dd>
+                </div>
+              </dl>
+              <ul aria-label={`Practice for ${title}`} className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+                {practice.map(([label, href]) => (
+                  <li key={href}>
+                    <Link className="inline-flex items-center gap-2 py-1 text-sm font-medium hover:underline hover:underline-offset-4" href={href}>
+                      {label} <ArrowRight aria-hidden className="size-3.5 shrink-0 text-accent" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <StudyPlans />
+          <aside className="border-t border-line pt-6">
+            <h2 className="font-semibold tracking-[-0.02em]">Further reading</h2>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              {references.map(([name, href]) => (
+                <li key={href}>
+                  <a className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg" href={href}>
+                    {name}<ArrowUpRight aria-hidden className="size-3.5" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </Container>
   );
 }

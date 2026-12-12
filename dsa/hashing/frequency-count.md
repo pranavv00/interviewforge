@@ -1,6 +1,7 @@
 ---
 title: "Frequency Counting"
 description: "The 'Swiss Army Knife' of array and string problems. Learn how to track occurrences with optimal complexity."
+difficulty: beginner
 ---
 
 # 🔢 Frequency Counting: The Tally Pattern

@@ -1,10 +1,9 @@
 ---
-title: "Cracking FAANG with Pattern Mastery"
-excerpt: "Why memorizing 1000 LeetCode problems is a failing strategy, and what to do instead."
+title: "Recognizing patterns in coding interviews"
+excerpt: "Two clues that suggest a sliding window or a two-pointer approach."
 date: "2026-04-11"
-author: "Cracked Engineer"
-category: "Interview Strategy"
-readTime: "5 min read"
+author: "Interview Forge"
+category: "Interview strategy"
 ---
 
 # Cracking FAANG with Pattern Mastery

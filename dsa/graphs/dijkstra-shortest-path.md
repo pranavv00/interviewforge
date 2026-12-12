@@ -1,6 +1,7 @@
 ---
 title: "Dijkstra's Algorithm"
 description: "Master the most famous algorithm for finding the shortest path in a weighted graph. Learn the magic of greedy exploration."
+difficulty: advanced
 ---
 
 # 📍 Dijkstra's Algorithm: The Shortest Path

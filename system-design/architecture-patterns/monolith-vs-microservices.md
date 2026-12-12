@@ -1,6 +1,7 @@
 ---
 title: "Monolith vs Microservices"
 description: "Master the fundamental architectural choice. Learn the trade-offs between one giant application and many small, specialized services."
+difficulty: beginner
 ---
 
 # 🏛️ Monolith vs Microservices

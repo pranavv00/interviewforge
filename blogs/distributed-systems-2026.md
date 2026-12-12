@@ -1,10 +1,9 @@
 ---
-title: "Deep Dive: Distributed Systems in 2026"
-excerpt: "Understanding the shift from monolithic architectures to high-frequency edge computing."
+title: "Distributed systems in 2026"
+excerpt: "A brief look at edge computing and stateless protocols."
 date: "2026-04-12"
-author: "Forge Architect"
-category: "System Design"
-readTime: "8 min read"
+author: "Interview Forge"
+category: "System design"
 ---
 
 # Distributed Systems in 2026

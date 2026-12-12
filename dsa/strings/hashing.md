@@ -1,6 +1,7 @@
 ---
 title: "String Hashing"
 description: "Learn how to convert strings into unique numerical values to perform constant-time comparisons and search."
+difficulty: advanced
 ---
 
 # 🗝️ String Hashing: Digital Fingerprints

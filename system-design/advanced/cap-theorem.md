@@ -4,6 +4,7 @@ description: "The fundamental trade-off in distributed systems: Consistency, Ava
 icon: "Triangle"
 category: "Advanced"
 order: 2
+difficulty: intermediate
 ---
 
 # 📐 CAP Theorem

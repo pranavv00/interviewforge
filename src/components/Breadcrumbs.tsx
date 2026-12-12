@@ -1,44 +1,35 @@
-"use client";
-
-import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { CONTENT_SECTIONS } from "@/lib/nav";
+import { cn, titleize } from "@/lib/utils";
 
 interface BreadcrumbsProps {
-  slug: string[];
   section: string;
+  slug: string[];
+  labels?: string[];
   className?: string;
 }
 
-export default function Breadcrumbs({ slug, section, className }: BreadcrumbsProps) {
+export default function Breadcrumbs({ section, slug, labels, className }: BreadcrumbsProps) {
+  const root = CONTENT_SECTIONS.find((s) => s.dir === section);
   return (
-    <nav className={cn(
-      "flex items-center gap-3 text-[10px] text-neutral-600 font-black uppercase tracking-[0.2em] mb-12 overflow-x-auto whitespace-nowrap pb-2 scrollbar-hide shrink-0",
-      className
-    )}>
-      <Link href="/" className="hover:text-blue-500 transition-colors">HOME</Link>
-      <ChevronRight className="w-3 h-3 opacity-30" />
-      <Link href={`/${section}`} className="hover:text-blue-500 transition-colors">{section}</Link>
-      {slug.map((part, i) => (
-        <React.Fragment key={part}>
-          <ChevronRight className="w-3 h-3 opacity-30" />
-          <Link 
-            href={`/${section}/${slug.slice(0, i + 1).join('/')}`} 
-            className={cn(
-              "hover:text-blue-500 transition-colors",
-              i === slug.length - 1 ? "text-neutral-400" : ""
-            )}
-          >
-            {part.replace(/-/g, ' ')}
-          </Link>
-        </React.Fragment>
-      ))}
+    <nav aria-label="Breadcrumb" className={cn("mb-6 text-[13px] text-fg-muted", className)}>
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
+        <li><Link href={`/${section}`} className="hover:text-fg">{root?.title ?? titleize(section)}</Link></li>
+        {slug.map((part, i) => {
+          const label = labels?.[i] ?? titleize(part);
+          return (
+            <li key={i} className="flex min-w-0 items-center gap-1.5">
+              <ChevronRight className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
+              {i === slug.length - 1 ? (
+                <span aria-current="page" className="truncate" title={label}>{label}</span>
+              ) : (
+                <Link className="truncate hover:text-fg" href={`/${section}/${slug.slice(0, i + 1).join("/")}`}>{label}</Link>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }

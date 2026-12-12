@@ -1,6 +1,7 @@
 ---
 title: "Lower & Upper Bound"
 description: "Learn how to find the first and last positions of elements. Essential for solving range-based range queries."
+difficulty: intermediate
 ---
 
 # 📏 Lower Bound & Upper Bound

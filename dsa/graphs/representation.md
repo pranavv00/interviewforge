@@ -1,6 +1,7 @@
 ---
 title: "Graph Representation"
 description: "Master the most versatile data structure. Learn about nodes, edges, and why Adjacency Lists are the gold standard for interviews."
+difficulty: beginner
 ---
 
 # 🕸️ Graph Representation: Mapping Connections

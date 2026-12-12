@@ -3,6 +3,7 @@ title: "C++ Switch Statement"
 description: "An efficient alternative to multiple if-else statements for multi-way branching."
 importance: "⭐ Must Know"
 emoji: "🔀"
+difficulty: beginner
 ---
 
 # C++ Switch Statement

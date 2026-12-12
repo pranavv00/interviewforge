@@ -3,6 +3,7 @@ title: "C++ Function Basics"
 description: "Defining and calling functions to modularize your code."
 importance: "⭐ Must Know"
 emoji: "⚙️"
+difficulty: beginner
 ---
 
 # C++ Function Basics

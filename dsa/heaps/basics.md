@@ -1,6 +1,7 @@
 ---
 title: "Heap Basics"
 description: "Master the Priority Queue engine. Learn how heaps maintain the 'Max' or 'Min' element at the top in O(1) time."
+difficulty: intermediate
 ---
 
 # 🏔️ Binary Heap: Priority Mastery

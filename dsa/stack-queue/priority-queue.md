@@ -1,6 +1,7 @@
 ---
 title: "Priority Queue"
 description: "Master the data structure that orders elements by importance rather than arrival time. Learn how heaps power efficient sorting and searching."
+difficulty: intermediate
 ---
 
 # 👑 Priority Queue: The VIP Line

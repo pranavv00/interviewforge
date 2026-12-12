@@ -3,6 +3,7 @@ title: "C++ Classes & Objects"
 description: "The blocks of Object-Oriented Programming in C++."
 importance: "⭐ Must Know"
 emoji: "🏗️"
+difficulty: beginner
 ---
 
 # C++ Classes & Objects

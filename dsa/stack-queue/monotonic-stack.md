@@ -1,6 +1,7 @@
 ---
 title: "Monotonic Stack"
 description: "Master the specialized stack pattern used to solve 'Next Greater Element' and 'Histogram' problems in linear time."
+difficulty: intermediate
 ---
 
 # 📈 Monotonic Stack: Order Preservation

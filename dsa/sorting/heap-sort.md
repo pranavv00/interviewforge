@@ -1,6 +1,7 @@
 ---
 title: "Heap Sort"
 description: "Master the efficient O(n log n) sorting algorithm that uses a Binary Heap. Learn why it's the most memory-efficient high-performance sort."
+difficulty: intermediate
 ---
 
 # 🏔️ Heap Sort: The Peak of Efficiency
