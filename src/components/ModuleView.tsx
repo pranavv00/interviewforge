@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Clock3, MessagesSquare, ScanSearch, Zap } from "lucide-react";
 import TopicTutor from "@/components/ai/TopicTutor";
+import ApproachCheck from "@/components/ai/ApproachCheck";
 import { Badge, ButtonLink, CardLink, Kbd } from "@/components/ui";
 import { cn, readingTime } from "@/lib/utils";
 import { getHeadings } from "./content/markdown";
@@ -35,6 +36,7 @@ interface ModuleViewProps {
 export default function ModuleView({ topic, section, breadcrumbs, markdown, previous, next }: ModuleViewProps) {
   const { path, title, href, description, difficulty } = topic;
   const headings = getHeadings(markdown, title);
+  const content = <MarkdownRenderer content={markdown} path={path} pageTitle={title} />;
   return (
     <div className="grid min-w-0 grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_264px] 2xl:gap-14">
       <article className="mx-auto w-full max-w-[68ch] min-w-0">
@@ -49,7 +51,7 @@ export default function ModuleView({ topic, section, breadcrumbs, markdown, prev
           </div>
         </header>
         <Outline headings={headings} mobile />
-        <MarkdownRenderer content={markdown} path={path} pageTitle={title} />
+        {path.startsWith("dsa/") ? <ApproachCheck key={path} topicPath={path}>{content}</ApproachCheck> : content}
         <footer className="mt-12 space-y-8 border-t border-line pt-7">
           <TopicActions path={path} title={title} href={href} previous={previous?.href} next={next?.href} />
           <section>

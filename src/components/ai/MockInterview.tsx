@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight, Binary, Bot, Check, Clock, Flag, History, Lightbulb, Network, RotateCcw, Users,
-  type LucideIcon,
+  Volume2, type LucideIcon,
 } from "lucide-react";
 import { AIError, postJSON, useAIStatus, useStreamingChat } from "@/lib/ai/client";
 import { progressActions } from "@/lib/progress";
 import { Badge, Button, Card, Eyebrow, Kbd } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { useLocalJSON } from "@/lib/use-local";
+import { useLocalJSON, useMounted } from "@/lib/use-local";
 import { AIErrorNote, AIUnavailable, Thinking } from "./AINotice";
-import { Composer, MessageList } from "./ChatThread";
+import { Composer, MessageList, speechRecognizer } from "./ChatThread";
 import ChatMarkdown from "./ChatMarkdown";
 
 type Track = "dsa" | "system-design" | "behavioral" | "ai-assisted";
@@ -92,12 +93,67 @@ function useElapsed(start: number | null, running: boolean) {
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 export default function MockInterview() {
+  return (
+    <Suspense fallback={<Thinking label="Loading interview setup" />}>
+      <MockSetup />
+    </Suspense>
+  );
+}
+
+function MockSetup() {
+  const params = useSearchParams();
+  const mounted = useMounted();
+  return mounted ? <InterviewSession key={params.toString()} params={params} /> : <Thinking label="Loading interview setup" />;
+}
+
+function mockSetup(params: URLSearchParams) {
+  try {
+    const setup = JSON.parse(sessionStorage.getItem("forge-mock-setup") ?? "null");
+    if (setup && TRACKS.some(t => t.id === setup.track) && LEVELS.some(l => l.id === setup.level)
+      && setup.track === params.get("track") && setup.level === params.get("level")
+      && Number.isSafeInteger(setup.at) && Math.abs(Date.now() - setup.at) < 60_000) {
+      return { role: setupLabel(setup.role, 80), focus: setupLabel(setup.focus, 120) };
+    }
+  } catch {
+    // Ignore malformed or unavailable storage.
+  }
+  return { role: "", focus: "" };
+}
+
+function setupLabel(value: unknown, max: number) {
+  const text = typeof value === "string" ? value.trim() : "";
+  return text.length <= max && !/[\p{C}<>{}\[\]`]/u.test(text) ? text : "";
+}
+
+function spokenText(reply: string) {
+  return reply
+    .replace(/(```|~~~)[\s\S]*?(?:\1|$)/g, " ")
+    .replace(/^(?: {4}|\t).*$/gm, " ")
+    .replace(/`+[^`\n]*`+/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s*(?:#{1,6}|>|[-+*]|\d+[.)])\s+/gm, "")
+    .replace(/[*_~`|]/g, "")
+    .replace(/^\s*Interviewer:\s*/i, "")
+    .replace(/\s+/g, " ").trim();
+}
+
+function InterviewSession({ params }: { params: URLSearchParams }) {
   const configured = useAIStatus();
   const [phase, setPhase] = useState<"setup" | "live" | "scoring" | "done">("setup");
-  const [track, setTrack] = useState<Track>("dsa");
-  const [level, setLevel] = useState<Level>("mid");
-  const [role, setRole] = useState("");
-  const [focus, setFocus] = useState("");
+  const [track, setTrack] = useState<Track>(() => TRACKS.find(t => t.id === params.get("track"))?.id ?? "dsa");
+  const [level, setLevel] = useState<Level>(() => LEVELS.find(l => l.id === params.get("level"))?.id ?? "mid");
+  const [setup] = useState(() => mockSetup(params));
+  const [role, setRole] = useState(setup.role);
+  const [focus, setFocus] = useState(setup.focus);
+  useEffect(() => {
+    try { sessionStorage.removeItem("forge-mock-setup"); } catch { /* storage disabled */ }
+  }, []);
+  const [aloud, setAloud] = useState(false);
+  const [readError, setReadError] = useState(false);
+  const mounted = useMounted();
+  const canRead = mounted && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function";
+  const interrupted = useRef(false);
+  const wasStreaming = useRef(false);
   const [card, setCard] = useState<Scorecard | null>(null);
   const [scoreError, setScoreError] = useState<AIError | null>(null);
   const [history, setHistory] = useLocalJSON<HistoryItem[]>(HISTORY_KEY, EMPTY_HISTORY);
@@ -106,6 +162,40 @@ export default function MockInterview() {
   const t = TRACKS.find((x) => x.id === track)!;
   const chat = useStreamingChat("/api/ai/mock", { track, level, role, focus });
   const elapsed = useElapsed(startedAt, phase === "live");
+  const last = chat.messages.at(-1);
+
+  useEffect(() => {
+    const completed = wasStreaming.current && !chat.streaming;
+    wasStreaming.current = chat.streaming;
+    if (chat.streaming) interrupted.current = false;
+    if (!completed || interrupted.current || chat.error || !canRead || !aloud || phase !== "live" || last?.role !== "assistant" || last.note) return;
+    if (track === "ai-assisted" && /^\s*\**Assistant:/i.test(last.content)) return;
+    const text = spokenText(last.content);
+    if (!text) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = document.documentElement.lang || "en";
+    utterance.onerror = event => {
+      if (event.error !== "canceled" && event.error !== "interrupted") {
+        setReadError(true);
+        setAloud(false);
+      }
+    };
+    window.speechSynthesis.speak(utterance);
+    // Clean up before the next turn, on mute, on leaving the interview or on unmount.
+    return () => {
+      utterance.onerror = null;
+      window.speechSynthesis.cancel();
+    };
+  }, [chat.streaming, chat.error, last, canRead, aloud, phase, track]);
+
+  const reader = canRead && (
+    <button type="button" aria-pressed={aloud} onClick={() => { setReadError(false); setAloud(!aloud); }}
+      className={cn("inline-flex items-center gap-2 rounded-md border px-3 py-2 text-[13px] transition-colors",
+        aloud ? "border-line-strong bg-accent-soft text-accent" : "border-line text-fg-muted hover:bg-surface-2 hover:text-fg")}>
+      <Volume2 aria-hidden size={15} /> Read interviewer aloud
+      <span aria-hidden className="font-mono text-xs">{aloud ? "On" : "Off"}</span>
+    </button>
+  );
 
   const begin = () => {
     setStartedAt(Date.now());
@@ -127,7 +217,7 @@ export default function MockInterview() {
     setPhase("scoring");
     setScoreError(null);
     try {
-      const turns = chat.messages.filter((m) => m.content.trim());
+      const turns = chat.messages.filter((m) => !m.note && m.content.trim());
       const result = await postJSON<Scorecard>("/api/ai/scorecard", { track, level, turns });
       setCard(result);
       setPhase("done");
@@ -174,7 +264,7 @@ export default function MockInterview() {
 
           <fieldset>
             <legend className="mb-3 text-sm font-medium text-fg">Level</legend>
-            <div className="inline-flex rounded-lg border border-line bg-bg-subtle p-1" role="radiogroup">
+            <div className="inline-flex flex-wrap rounded-lg border border-line bg-bg-subtle p-1" role="radiogroup" aria-label="Level">
               {LEVELS.map((l) => (
                 <button
                   key={l.id}
@@ -193,24 +283,30 @@ export default function MockInterview() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium text-fg">Target role <span className="font-normal text-fg-subtle">(optional)</span></span>
-              <input value={role} onChange={(e) => setRole(e.target.value)} maxLength={80} placeholder="e.g. Backend engineer, fintech" className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none placeholder:text-fg-subtle focus:border-fg-subtle" />
+              <input value={role} onChange={(e) => setRole(e.target.value)} maxLength={80} placeholder="e.g. Backend engineer, fintech" className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-fg-subtle" />
             </label>
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium text-fg">Focus <span className="font-normal text-fg-subtle">(optional)</span></span>
-              <input value={focus} onChange={(e) => setFocus(e.target.value)} maxLength={120} placeholder={`e.g. ${t.focusIdeas[0]}`} className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none placeholder:text-fg-subtle focus:border-fg-subtle" />
+              <input value={focus} onChange={(e) => setFocus(e.target.value)} maxLength={120} placeholder={`e.g. ${t.focusIdeas[0]}`} className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-fg-subtle" />
             </label>
           </div>
           <div className="-mt-4 flex flex-wrap gap-1.5">
             {t.focusIdeas.map((f) => (
-              <button key={f} type="button" onClick={() => setFocus(f)} className="rounded-full border border-line px-2.5 py-1 text-xs text-fg-muted hover:border-line-strong hover:text-fg">{f}</button>
+              <button key={f} type="button" onClick={() => setFocus(f)} className="rounded-md border border-line px-2.5 py-1 text-xs text-fg-muted hover:border-line-strong hover:text-fg">{f}</button>
             ))}
           </div>
 
+          {mounted && (canRead || speechRecognizer()) && (
+            <div className="space-y-2">
+              {reader}
+              <p className="text-sm text-fg-muted">Tip: talk through your answer out loud, like a real interview.</p>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-4 border-t border-line pt-6">
-            <Button size="lg" onClick={begin} disabled={configured === false}>
+            <Button size="lg" onClick={begin} disabled={!configured}>
               Start interview <ArrowRight className="h-4 w-4" />
             </Button>
-            <p className="text-[13px] text-fg-subtle">Free. Type <Kbd>/hint</Kbd> if stuck. Your transcript stays in this tab.</p>
+            <p className="text-[13px] text-fg-muted">Free, no login. Type <Kbd>/hint</Kbd> if stuck.</p>
           </div>
         </div>
 
@@ -249,14 +345,15 @@ export default function MockInterview() {
     const over = elapsed > t.minutes * 60;
     return (
       <div className="mx-auto max-w-3xl">
-        <div className="sticky top-14 z-10 -mx-5 mb-6 flex items-center gap-3 border-b border-line bg-bg/90 px-5 py-3 backdrop-blur sm:mx-0 sm:rounded-b-xl sm:border-x">
-          <t.icon className="h-4 w-4 text-accent" aria-hidden="true" />
-          <span className="text-sm font-medium text-fg">{t.title}</span>
-          <span className="hidden text-sm text-fg-subtle sm:inline">· {LEVELS.find((l) => l.id === level)?.label}</span>
+        <div className="sticky top-14 z-10 -mx-5 mb-6 grid grid-cols-2 items-center gap-2 border-b border-line bg-bg/90 px-5 py-3 backdrop-blur sm:mx-0 sm:flex sm:gap-3 sm:rounded-b-xl sm:border-x">
+          <span className="flex items-center gap-2 text-sm font-medium text-fg">
+            <t.icon className="size-4 shrink-0 text-accent" aria-hidden="true" /> {t.title}
+          </span>
+          <span className="hidden text-sm text-fg-muted md:inline">· {LEVELS.find((l) => l.id === level)?.label}</span>
           <span className={cn("ml-auto inline-flex items-center gap-1.5 font-mono text-[13px] tabular-nums", over ? "text-warn" : "text-fg-muted")} aria-label="Elapsed time">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />{fmt(elapsed)}<span className="text-fg-subtle">/{t.minutes}:00</span>
           </span>
-          <Button size="sm" variant="ghost" onClick={() => chat.send("/hint")} disabled={chat.streaming || phase === "scoring"}>
+          <Button size="sm" variant="ghost" onClick={() => chat.send("/hint")} disabled={!chat.messages.length || chat.streaming || phase === "scoring"}>
             <Lightbulb className="h-3.5 w-3.5" /> Hint
           </Button>
           <Button size="sm" variant="secondary" onClick={finish} disabled={chat.streaming || phase === "scoring" || candidateTurns < 1}>
@@ -266,20 +363,29 @@ export default function MockInterview() {
 
         <MessageList messages={chat.messages} streaming={chat.streaming} assistantLabel={track === "ai-assisted" ? "Interviewer / Assistant" : "Interviewer"} hideFirstUser />
         {chat.error && <AIErrorNote error={chat.error} className="mt-4" />}
+        {!chat.streaming && !chat.messages.length && (
+          <Button className="mt-4" variant="secondary" onClick={begin}>Restart interview</Button>
+        )}
         {scoreError && <AIErrorNote error={scoreError} className="mt-4" />}
 
         <div className="sticky bottom-0 mt-8 border-t border-line bg-bg pb-5 pt-4">
           {phase === "scoring" ? (
             <div className="flex justify-center rounded-xl border border-line bg-surface py-5"><Thinking label="Writing your scorecard" /></div>
           ) : (
-            <Composer
-              onSend={(text) => chat.send(text)}
-              onStop={chat.stop}
-              streaming={chat.streaming}
-              placeholder={track === "ai-assisted" ? "Answer the interviewer, or start with @ai to ask the assistant…" : "Think out loud. Type your answer or code…"}
-              hint={<>Enter to send · <Kbd>/hint</Kbd> for a nudge</>}
-              autoFocus
-            />
+            <div className="space-y-2">
+              {reader}
+              {readError && <p role="status" className="text-xs text-fg-muted">Your browser couldn’t read this reply aloud. The transcript is still available.</p>}
+              <Composer
+                onSend={(text) => chat.send(text)}
+                onMicStart={() => { if (canRead && aloud) window.speechSynthesis.cancel(); }}
+                onStop={() => { interrupted.current = true; chat.stop(); }}
+                streaming={chat.streaming}
+                disabled={!chat.messages.length}
+                placeholder={track === "ai-assisted" ? "Answer the interviewer, or start with @ai to ask the assistant…" : "Think out loud. Type your answer or code…"}
+                hint={<>Enter to send · <Kbd>/hint</Kbd> for a nudge</>}
+                autoFocus
+              />
+            </div>
           )}
         </div>
       </div>
@@ -313,7 +419,7 @@ export default function MockInterview() {
                 <p className="text-sm font-medium text-fg">{d.name}</p>
                 <div className="mt-1.5 flex gap-1" aria-label={`${d.score} out of 4`}>
                   {[1, 2, 3, 4].map((i) => (
-                    <span key={i} className={cn("h-1.5 w-6 rounded-full", i <= d.score ? (d.score >= 3 ? "bg-success" : "bg-accent") : "bg-surface-2")} />
+                    <span key={i} className={cn("h-1.5 w-6 rounded-md", i <= d.score ? (d.score >= 3 ? "bg-success" : "bg-accent") : "bg-surface-2")} />
                   ))}
                 </div>
               </div>

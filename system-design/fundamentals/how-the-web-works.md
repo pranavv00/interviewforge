@@ -1,84 +1,84 @@
 ---
 title: "How the Web Works (for Beginners)"
-description: "Follow a single browser request from typing a URL to seeing a page—covering DNS, HTTP, servers, databases, and caches in plain English."
+description: "Trace a browser request from URL to rendered page across DNS, TLS, HTTP, web servers, caches, databases, and CDNs."
 difficulty: beginner
 ---
 
-Every time you type a website address like `interviewforge.com` into your browser and press Enter, a chain of invisible handoffs finishes in less than half a second. System design interviews often skip straight to scaling millions of users, yet every large system is still built out of those same basic pieces.
+Every time you type a website address like `example.com` into your browser and press Enter, a chain of invisible handoffs finishes in less than half a second. System design interviews often jump straight to scaling millions of users, yet every massive distributed system is built from these exact same building blocks.
 
-Understanding how a single request travels from your laptop to a backend server and back gives you a clear mental map for every system design topic that follows.
+Understanding how a single request travels from your laptop to a backend server and back gives you a mental map for every system design topic that follows.
 
-## The big picture
+## In plain English
 
-Before diving into each piece, trace the whole journey from left to right:
+Think of ordering a dish from a new restaurant in another neighborhood:
 
+1. **You look up the street address** in a directory because you only know the restaurant's name (`DNS`).
+2. **You speak a shared order format** in a sealed envelope so nobody listening along the way can read your credit card (`HTTPS` over `TLS`).
+3. **The front-desk host takes your order** and checks if the kitchen already has a pre-made plate ready on the warm counter (`Web Server` and `Cache`).
+4. **If not, the kitchen cooks it fresh** from the pantry (`Database`), hands you a copy, and puts an extra plate on the warm counter for the next customer.
+
+Every web request follows that same four-part sequence: find the address, send a secure formatted request, check fast memory before slow storage, and return the result.
+
+## How it works
+
+Before tracing individual components, look at the end-to-end journey of a single request:
+
+```text
+[Browser] --(1. IP for example.com?)--> [DNS Resolver]
+    |                                         |
+    |<------(2. 93.184.216.34, TTL 300s)------+
+    |
+    +--(3. HTTPS: GET /profile)-------------> [Web Server]
+    |                                          |        |
+    |                                    (hit) |        | (miss)
+    |                                          v        v
+    |                                      [Cache]   [Database]
+    |                                     (fast RAM) (durable disk)
+    |<-----(4. 200 OK + HTML / JSON)-----------+
 ```
-  [ Browser ] ──(1. What IP is example.com?)──> [ DNS Resolver ]
-       │                                                 │
-       │<─────────(2. IP address: 93.184.216.34)─────────┘
-       │
-       ├──(3. HTTPS Request: GET /profile)──> [ Web Server ]
-       │                                         │       │
-       │                                    (hit)│       │(miss: query disk)
-       │                                         ▼       ▼
-       │                                    [ Cache ]  [ Database ]
-       │                                    (fast RAM)  (durable disk)
-       │<─────────(4. Response: 200 OK + HTML/JSON)──────┘
-```
 
-Four main actors make this work: **DNS** finds where to send the request, **HTTP/HTTPS** packages the message, the **server** runs your application rules, and a **cache** paired with a **database** remembers data quickly and safely.
+Four main actors make this exchange work.
 
-## Step 1: Finding the address with DNS
+### 1. Finding the address with DNS
 
-Computers on the internet do not locate each other by readable names like `example.com`. Every machine connected to the network has a numerical address called an **IP address** (Internet Protocol address, such as `93.184.216.34`), much like a phone number or street address.
+Computers on the internet do not locate each other by readable names like `example.com`. Every machine on the network has a numerical **IP address** (Internet Protocol address, such as `93.184.216.34`). **DNS** (Domain Name System) translates human-readable domain names into IP addresses:
 
-**DNS** (Domain Name System) is the internet's phonebook. When you type `example.com`:
+1. Your browser and operating system check their **local cache** (short-term memory) to see if they looked up `example.com` recently.
+2. If not, your device asks a **DNS resolver** (typically run by your internet provider or a public service like `1.1.1.1` or `8.8.8.8`).
+3. The resolver queries the DNS hierarchy (root, top-level domain like `.com`, and authoritative nameserver for `example.com`) and caches the answer for its **TTL** (Time To Live—how many seconds the answer stays valid).
 
-1. Your browser and operating system check their own short-term memory (**local cache**) to see if they looked up `example.com` recently.
-2. If not, your device asks a **DNS resolver** (usually run by your internet provider or a public service like `1.1.1.1` or `8.8.8.8`).
-3. The resolver walks a small chain of global directories to fetch the matching IP address and returns it to your browser, along with a **TTL** (Time To Live—how many seconds your device can remember that answer before checking again).
+### 2. Speaking HTTP and HTTPS
 
-Once your browser has the IP address, it knows exactly which computer on the internet to knock on.
+Once your browser knows the IP address, it opens a **TCP** (Transmission Control Protocol) connection and negotiates **TLS** (Transport Layer Security), the encryption protocol that turns plain HTTP into **HTTPS**. TLS guarantees confidentiality (eavesdroppers cannot read passwords), integrity (bytes cannot be altered silently), and authenticity (a signed certificate proves you are talking to `example.com`).
 
-## Step 2: Speaking HTTP and HTTPS
+An **HTTP** (Hypertext Transfer Protocol) request has four parts:
 
-Now your browser opens a network connection to that IP address and sends an **HTTP request**. **HTTP** (Hypertext Transfer Protocol) is simply the shared format that browsers (**clients**) and backend machines (**servers**) use to talk to each other.
+- **Method**: The desired action—`GET` (read), `POST` (create or submit), `PUT`/`PATCH` (update), or `DELETE` (remove).
+- **Path**: The target resource, such as `/profile` or `/search?q=trees`.
+- **Headers**: Key-value metadata such as accepted formats, cookies, or an authorization token.
+- **Body** (optional): Data sent with `POST` or `PUT`, typically formatted as **JSON** (JavaScript Object Notation).
 
-In practice, almost every modern site uses **HTTPS** (HTTP Secure). The extra `S` wraps the conversation in **TLS encryption** (Transport Layer Security), scrambling the bytes on the wire so nobody on the same Wi-Fi network or along the route can read passwords or alter the response.
-
-An HTTP request has four simple parts:
-
-- **Method**: What action the client wants—most commonly `GET` (read data), `POST` (create or submit data), `PUT`/`PATCH` (update data), or `DELETE` (remove data).
-- **Path**: Which resource you want, such as `/users/42` or `/search?q=trees`.
-- **Headers**: Small key-value metadata, like which language you prefer or an authentication token proving who you are.
-- **Body** (optional): Payload data sent along with a `POST` or `PUT`, often formatted as **JSON** (JavaScript Object Notation—a lightweight text format for structured data).
-
-When the server finishes handling the request, it sends back an **HTTP response** with a **status code** telling the browser what happened:
+The server replies with an HTTP **status code** summarizing the outcome:
 
 | Status range | Meaning | Common examples |
 | :--- | :--- | :--- |
 | `2xx` | Success | `200 OK`, `201 Created` |
-| `3xx` | Redirect (look somewhere else) | `301 Moved Permanently`, `302 Found` |
-| `4xx` | Client error (caller made a mistake) | `400 Bad Request`, `401 Unauthorized`, `404 Not Found` |
+| `3xx` | Redirect (look elsewhere) | `301 Moved Permanently`, `304 Not Modified` |
+| `4xx` | Client error (caller mistake) | `400 Bad Request`, `401 Unauthorized`, `404 Not Found` |
 | `5xx` | Server error (backend failed) | `500 Internal Server Error`, `503 Service Unavailable` |
 
-## Step 3: Servers, databases, and caches
+### 3. Web servers, caches, and databases
 
-When your request arrives at the destination machine, a **web server** (software running continuously on a computer in a data center) reads the path and headers, checks permissions, and decides what data is needed.
+At the destination IP, a **web server** reads the path and headers, enforces permissions, and gathers data. Servers avoid keeping durable user records in ordinary process memory because processes restart during crashes or deployments, and multiple servers run behind a load balancer without sharing local RAM.
 
-Why doesn't the server just keep all user profiles and posts in normal Python variables in memory? Two reasons:
+Instead, stateful systems split storage into two layers:
 
-1. **Servers restart and scale out**: If the server crashes, deploys new code, or runs across ten machines at once, variables inside one process disappear or stay out of sync.
-2. **Memory (RAM) is limited and expensive**: Hard drives and SSDs hold far more data safely across reboots.
+- **Database**: Durable storage on SSDs or hard drives (such as PostgreSQL or MongoDB). Data survives reboots, though disk reads and query execution take milliseconds.
+- **Cache**: A smaller, ultra-fast key-value store kept in **RAM** (such as Redis). Memory reads complete in under a millisecond—often 10x to 100x faster than database queries.
 
-That is why stateful systems split storage into two layers:
+When the cache holds the item, that is a **cache hit**. When it does not, that is a **cache miss**: the server queries the database and stores a copy in the cache for subsequent callers.
 
-- **Database**: Durable, organized storage on disk (such as PostgreSQL or MongoDB). It keeps data safe even if power fails, though reading from disk and running complex queries takes milliseconds.
-- **Cache**: A smaller, ultra-fast lookup store kept in **RAM** (computer memory, such as Redis). Reading from RAM takes microseconds—often tens of times faster than querying a database—so servers store frequently requested items there.
-
-When the cache already holds the answer, that is a **cache hit**. When it does not, that is a **cache miss**, so the server reads from the database and saves a copy in the cache for the next visitor.
-
-Here is a tiny Python simulation of that exact flow inside a backend endpoint:
+Here is a complete Python simulation of that contract:
 
 ```python
 cache = {}  # Fast in-memory store (represents Redis)
@@ -99,26 +99,98 @@ def handle_get_user(user_id: str) -> tuple[int, dict]:
     # 3. Save in cache for future requests, then return 200 OK
     cache[user_id] = user
     return 200, {"source": "database", "user": user}
+
+if __name__ == "__main__":
+    print(handle_get_user("42"))  # (200, {'source': 'database', ...})
+    print(handle_get_user("42"))  # (200, {'source': 'cache', ...})
+    print(handle_get_user("99"))  # (404, {'error': 'User not found'})
 ```
 
-Notice how clean that contract is: a hit returns `200` straight from `cache`, a miss populates `cache` from `database` and returns `200`, and a missing record returns `404`.
+### 4. Rendering and CDNs
+
+The browser inspects the `Content-Type` header. For HTML, it parses the document and issues follow-up `GET` requests for CSS, JavaScript, and images. Static assets usually live on a **CDN** (Content Delivery Network—edge servers placed in cities worldwide) so bytes travel tens of miles instead of crossing an ocean. For JSON responses, client-side JavaScript updates the screen in place without reloading the page.
 
 > [!TIP]
-> Whenever an interviewer asks *"How do we make this read endpoint faster?"*, check whether the same data is fetched repeatedly. Putting a cache in front of a database is often the simplest first speed-up—as long as you have a plan to update or expire stale entries when the data changes.
+> Whenever an interviewer asks how to speed up a read endpoint, identify which network hops and disk lookups repeat on every request. Adding a CDN for static files and a cache in front of hot database rows eliminates the slowest steps first.
 
-## Step 4: Turning the response into what you see
+## Worked example
 
-Once the server sends back the response, the browser inspects the content type:
+Suppose a user in New York opens `https://example.com/profile` for the first time after restarting their browser. Assume a cold local DNS cache and a warm backend cache (profile `42` is already in Redis, 15 ms away from the user's region).
 
-- If it receives **HTML** (page structure), it parses the document and fires follow-up `GET` requests for **CSS** (styling), **JavaScript** (interactive code), and images. Often those static files sit on a **CDN** (Content Delivery Network—servers placed in cities around the world so files travel a short physical distance instead of crossing an ocean).
-- If it receives **JSON** (for example from an API call inside a single-page app), JavaScript updates just the part of the screen that changed without reloading the entire page.
+| Step | Actor | Action | Step latency | Cumulative time |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | DNS Resolver | Cache miss locally; recursive lookup gets `93.184.216.34` | 25 ms | 25 ms |
+| 2 | Browser + Edge | TCP 3-way handshake (`1 RTT`) + TLS 1.3 (`1 RTT`) at `15 ms` RTT | 30 ms | 55 ms |
+| 3 | Web Server | Receives `GET /profile`, validates auth cookie | 2 ms | 57 ms |
+| 4 | Redis Cache | `GET user:42` returns cached JSON profile (cache hit) | 1 ms | 58 ms |
+| 5 | Network | Request travels out and `200 OK` + 4 KB JSON/HTML travels back (`1 RTT` + transfer) | 16 ms | 74 ms |
+| 6 | Browser + CDN | Fetches cached CSS/JS from NYC CDN edge: new TCP + TLS 1.3 + request (`3 RTT` at `5 ms`) | 15 ms | 89 ms |
 
-The total time from sending a request to receiving the first answer is called **latency**. Every extra network hop—an uncached DNS lookup, a slow unindexed database query, or fetching assets from halfway across the planet—adds milliseconds to that budget.
+On the user's *second* page click five seconds later, DNS is cached locally (`0 ms`), the TLS connection is reused (`0 ms` handshake), and the browser already caches CSS/JS (`0 ms`), dropping total wait time from `89 ms` to roughly `18 ms` (one `15 ms` round trip plus a few ms of server work).
+
+## Design and reliability essentials
+
+Even a basic web request reveals capacity and failure concerns worth sizing early:
+
+- **Back-of-the-envelope numbers**: Suppose a site serves `100,000` daily users averaging `20` page/API requests per day (`2,000,000` requests/day). Dividing by `86,400` seconds/day gives an average of `~23` QPS (Queries Per Second), or `~70` QPS at a `3x` daily peak. If an uncached HTML+API response averages `50 KB`, origin egress is `70 * 50 KB = 3.5 MB/s` (`28 Mbps`) before static images. Offloading `500 KB` of images and JS per page load to a CDN prevents `70 * 500 KB = 35 MB/s` (`280 Mbps`) from hitting your origin servers.
+- **Configuration choices**: Set DNS TTLs around `60–300` seconds so failover IP updates propagate within minutes without flooding resolvers. Enable HTTP keep-alive and TLS session resumption so browsers reuse open connections instead of paying `30+ ms` of handshake overhead per request.
+- **What fails and how to mitigate it**:
+  - *DNS resolver or nameserver outage*: Mitigate with multiple Anycast nameservers and reasonable TTLs so clients keep using cached IPs during short outages.
+  - *Cache down*: Because `handle_get_user` falls back to the database on a miss, the site survives a cache outage, though database CPU rises sharply—protect the database with connection limits and rate limiting.
+  - *Single web server crash*: Place at least two stateless web servers behind a load balancer with active health checks.
+
+## Trade-offs
+
+| Choice | What you gain | What it costs | When to use |
+| :--- | :--- | :--- | :--- |
+| Long DNS TTL (e.g., 24h) | Fewer DNS queries, faster cold loads | Slow traffic shift during server outage | Stable static endpoints |
+| Short DNS TTL (e.g., 60s) | Fast failover and blue-green cutovers | Slightly more resolver lookups | Active services needing quick routing |
+| Long CDN `Cache-Control` | Maximum origin offload and low TTFB | Risk of stale assets unless filenames are hashed | Versioned JS/CSS (`app.a8f3c.js`) |
+| Dynamic server rendering | Always fresh, personalized responses | Higher server CPU and database load | Auth-gated dashboards, live balances |
+
+## Common mistakes
+
+- **Skipping TLS in diagrams or thinking it is slow**: People leave HTTPS off internal designs or assume encryption ruins latency. Modern hardware AES and TLS 1.3 add minimal overhead and unlock HTTP/2 and HTTP/3 speedups; terminate TLS at the edge load balancer or CDN.
+- **Storing user state in web server RAM**: Beginners store login sessions in a global Python dictionary on the web server. As soon as you add a second server behind a load balancer, half the user's requests appear logged out; keep sessions in Redis or signed tokens.
+- **Caching mutable responses without an invalidation plan**: Setting a 1-hour CDN cache on `/profile` causes users to update their name and immediately see their old name. Cache static hashed assets aggressively, and use short TTLs or explicit invalidation for mutable API data.
+- **Ignoring connection reuse**: Opening a brand-new TCP+TLS connection for every API call doubles or triples latency on mobile networks. Always mention HTTP keep-alive and connection pooling between app servers and databases.
+
+## Go deeper
+
+Once a single request makes sense, production systems optimize the hidden round trips inside that 89 ms budget:
+
+- **TCP slow start and RTT physics**: Even with fast CPUs, the speed of light in fiber (~200,000 km/s) sets a hard floor of ~56 ms round-trip between New York and London (about 5,600 km each way, so 11,200 km / 200,000 km/s); real fiber routes measure closer to 70 ms. On a new TCP connection, the sender limits initial bytes per round trip (typically ~14 KB via `IW10`), so large uncached payloads take multiple round trips before reaching full speed. HTTP/3 runs over QUIC/UDP to combine transport and TLS 1.3 handshakes into 1 RTT (or 0 RTT on repeat visits) and eliminate head-of-line blocking on lossy mobile links.
+- **Multiplexing vs connection limits**: HTTP/1.1 forced browsers to open ~6 parallel TCP connections per domain to fetch assets concurrently. HTTP/2 multiplexes dozens of requests over a single TCP connection, saving handshake and slow-start overhead.
+- **Layered caching hierarchy**: A single request actually crosses up to five caches in sequence: browser memory/disk cache, OS/ISP DNS cache, CDN edge POP (Point of Presence), reverse-proxy/API cache, and database buffer pool (in-memory disk page cache). Understanding which layer owns which freshness rule is key to debugging stale data.
+
+## Interview questions
+
+**Q:** What happens step by step when a user types a URL and presses Enter?
+**A:** The browser checks local DNS caches and queries a recursive DNS resolver to get an IP address. It opens a TCP connection, completes a TLS handshake (for HTTPS), and sends an HTTP `GET` request. The backend server authenticates the request, checks an in-memory cache before hitting the database, and returns an HTTP status code plus HTML or JSON. The browser parses the response and fetches CSS, JS, and media—typically from a nearby CDN.
+
+**Q:** Why do web applications separate the cache (Redis) from the database (PostgreSQL) instead of keeping everything in RAM?
+**A:** RAM is much more expensive per gigabyte than SSD storage and loses data when power drops unless persisted to disk. A database provides durable storage, schemas, and complex queries on disk, while a smaller cache in RAM keeps only hot keys in memory for sub-millisecond reads.
+
+**Q:** Why must web servers stay stateless as traffic grows?
+**A:** If a web server stores login sessions or uploaded temp files in its own local memory, a second server cannot serve that user's next request. Externalizing state to Redis, a database, or object storage lets a load balancer send any request to any healthy server and allows seamless restarts or auto-scaling.
+
+**Q:** What happens if your Redis cache crashes while your website is live?
+**A:** Requests turn into cache misses and fall through to the database. Availability depends on whether the database can absorb the sudden spike in read QPS; without connection pooling, rate limiting, or read replicas, the database can saturate and cause a cascading `503` outage.
+
+**Q:** How does TLS 1.3 reduce page load time compared to older HTTPS setups?
+**A:** Older TLS 1.2 handshakes required two full network round trips after TCP setup before sending the HTTP request. TLS 1.3 cuts the handshake to one round trip (and supports 0-RTT resumption for repeat visitors), trimming tens of milliseconds off every new mobile or cross-region connection.
+
+## Practice
+
+- [DNS (Domain Name System)](/system-design/networking/dns)
+- [HTTP vs HTTPS](/system-design/networking/http-vs-https)
+- [Caching](/system-design/core-components/caching)
+- [Load Balancer](/system-design/core-components/load-balancer)
+- Test your fundamentals in [Arena](/arena) or run a full round in [AI Mock Interview](/mock).
 
 ## Key takeaways
 
-- **DNS** translates human-friendly domain names like `example.com` into machine IP addresses and caches those answers using a TTL.
-- **HTTP/HTTPS** defines the client-server request and response format (methods, paths, headers, bodies, and `2xx`/`4xx`/`5xx` status codes), with TLS encryption protecting HTTPS traffic.
-- **Web servers** run application logic and stay stateless so multiple servers can handle traffic safely.
-- **Databases** store data durably on disk, while **caches** store hot data in fast RAM to cut latency and database load.
-- **Browsers and CDNs** assemble HTML, CSS, JavaScript, and JSON responses while keeping static assets physically close to users.
+- **DNS** maps domain names to IP addresses using hierarchical lookups and TTL-based caching.
+- **HTTPS** pairs HTTP's request/response contract (`GET`/`POST`, headers, `2xx`/`4xx`/`5xx` codes) with TLS encryption and identity verification.
+- **Stateless web servers** delegate durable writes to **databases** on disk and accelerate hot reads with **caches** in RAM.
+- **CDNs** place static and cacheable assets near users to shrink network round-trip latency and shield origin servers from bandwidth spikes.

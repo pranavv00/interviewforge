@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, Shuffle } from "lucide-react";
+import { AIErrorNote, Thinking } from "@/components/ai/AINotice";
+import { AIError, postJSON, useAIStatus } from "@/lib/ai/client";
+import type { TwistResult } from "@/lib/ai/prompts-extra";
 import { Badge, Button, ButtonLink, Card, EmptyState, Kbd, PageHeader, Progress } from "@/components/ui";
 import { fieldClass, LoadingPractice, PracticeColumn, showFeedback, showPrompt, usePracticeKeys } from "@/components/practice/session";
 import { LessonLink, PatternNotes } from "@/components/practice/PatternNotes";
@@ -90,6 +93,7 @@ function Recall({ card, lesson, grade }: { card: ReviewCard; lesson?: Lesson; gr
         Your answer <span className="text-fg-muted">(optional)</span>
         <textarea className={fieldClass} rows={3} />
       </label>
+      {!isPattern && lesson && <Twist topicPath={card.id} />}
       {!revealed ? (
         <Button onClick={reveal} aria-keyshortcuts="Space" aria-expanded={false}>Reveal notes <Kbd>Space</Kbd></Button>
       ) : (
@@ -120,5 +124,56 @@ function Recall({ card, lesson, grade }: { card: ReviewCard; lesson?: Lesson; gr
         </div>
       )}
     </Card>
+  );
+}
+
+function Twist({ topicPath }: { topicPath: string }) {
+  const configured = useAIStatus();
+  const [result, setResult] = useState<TwistResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<AIError | null>(null);
+  const [answer, setAnswer] = useState("");
+  const [show, setShow] = useState(false);
+
+  async function getTwist() {
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(await postJSON<TwistResult>("/api/ai/twist", { topicPath }));
+    } catch (err) {
+      setError(err instanceof AIError ? err : new AIError("network", "Couldn’t load a twist. Try again or continue your review."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!configured && !result) return null;
+  if (!result) return (
+    <div className="space-y-3">
+      <Button variant="secondary" size="sm" disabled={busy} onClick={getTwist}>
+        {busy ? <Thinking label="Changing one constraint" /> : <><Shuffle aria-hidden size={14} /> Get a twist</>}
+      </Button>
+      {error && <AIErrorNote error={error} />}
+    </div>
+  );
+
+  return (
+    <section ref={showFeedback} className="animate-fade-in space-y-3 rounded-lg border border-line bg-bg-subtle p-4 text-sm leading-relaxed">
+      <h3 className="flex items-center gap-2 font-semibold tracking-[-0.02em]">
+        <Shuffle aria-hidden className="size-4 text-accent" /> One constraint changes
+      </h3>
+      <p role="status">{result.twist}</p>
+      <details className="text-fg-muted">
+        <summary className="cursor-pointer hover:text-fg">Hint</summary>
+        <p className="mt-2">{result.hint}</p>
+      </details>
+      <label className="block">How would you adapt?
+        <textarea rows={3} value={answer} onChange={e => setAnswer(e.target.value)} className={fieldClass} />
+      </label>
+      <Button variant="secondary" size="sm" aria-expanded={show} onClick={() => setShow(!show)} disabled={!answer.trim() && !show}>
+        {show ? "Hide model answer" : "Show model answer"}
+      </Button>
+      {show && <p ref={showFeedback} role="status" className="border-t border-line pt-3 text-fg-muted">{result.modelAnswer}</p>}
+    </section>
   );
 }

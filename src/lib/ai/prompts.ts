@@ -6,7 +6,7 @@
 
 const SITE_LINKS = `Practice pages on this site you can point to (use these exact paths as markdown links when useful):
 - /patterns (spot-the-pattern drills), /debug (find-the-bug drills), /review (spaced repetition),
-- /mock (mock interviews), /code-review (solution review), /stories (behavioral story builder),
+- /mock (mock interviews), /code-review (solution review), /stories (behavioral story builder), /design (system design canvas), /plan (job-description plan),
 - /dsa, /system-design, /ai-engineering, /languages (lesson sections).`;
 
 const CORE = `You are part of Interview Forge, a free interview-prep site for software engineers.

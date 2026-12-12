@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = new Set([
     "", "/dashboard", "/roadmaps", "/arena", "/patterns", "/review", "/mock", "/code-review",
-    "/debug", "/stories", "/start", "/reading", "/guides", "/blogs", "/about", "/contact", "/privacy", "/terms",
+    "/debug", "/stories", "/start", "/reading", "/plan", "/design", "/guides", "/blogs", "/about", "/contact", "/privacy", "/terms",
   ]);
   for (const { dir } of CONTENT_SECTIONS) {
     paths.add("/" + dir);

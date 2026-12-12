@@ -81,7 +81,7 @@ export default function DataControls({ refresh }: { refresh: () => void }) {
   return (
     <section className="mt-8 border-t border-line pt-6 text-sm text-fg-muted">
       <h2 className="mb-2 font-semibold tracking-[-0.02em] text-fg">Study data</h2>
-      <p>Your progress stays in this browser. Backups cover your plan, lessons, reading history, activity, reviews and pattern stats. Arena bests and roadmap steps are separate.</p>
+      <p>Your progress stays in this browser. Backups cover your plan, lessons, reading history, activity, reviews and pattern stats. Arena bests, roadmap steps, saved stories, designs and your generated job plan are stored separately in this browser.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={download}><Download size={14} /> Export progress</Button>
         <Button size="sm" variant="secondary" onClick={() => input.current?.click()}><Upload size={14} /> Import</Button>
