@@ -1,70 +1,201 @@
 # Interview Forge
 
-Free, no-login tech interview prep: structured lessons, recognition drills, AI practice partners, and spaced repetition.
+**Interview prep that sticks.** Free, no-login prep for software engineering interviews: in-depth lessons, drills that train recognition, AI practice partners that push back instead of flattering you, and spaced repetition so you still know it on interview day.
+
+Features that other prep tools charge for are free here: AI mock interviews, code review, study plans, spaced repetition and debugging drills. Progress lives in your browser and exports in one click.
+
+---
+
+## Contents
+
+- [What's inside](#whats-inside)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Deploying to Vercel](#deploying-to-vercel)
+- [Project structure](#project-structure)
+- [Writing content](#writing-content)
+- [How the AI features work](#how-the-ai-features-work)
+- [Design system](#design-system)
+- [Scripts](#scripts)
+- [Further reading](#further-reading)
 
 ## What's inside
 
-| Area | Routes | Notes |
+### Learn
+
+| Section | Route | Lessons | Notes |
+|---|---|---|---|
+| Start here | `/start` | – | Step-by-step paths for beginners, mid-level and senior candidates, plus a 73-term glossary |
+| DSA | `/dsa` | 53 | Patterns from arrays to DP, with brute-force and optimal solutions in Python and Java |
+| System Design | `/system-design` | 50 | Building blocks, trade-offs and five full 45-minute interview walkthroughs with capacity math |
+| AI Engineering | `/ai-engineering` | 21 | LLMs, RAG, agents, evals, guardrails and AI-assisted coding rounds |
+| Languages | `/languages` | 66 | Java, Python, SQL and C++ internals that interviewers ask about |
+| Roadmaps | `/roadmaps` | 5 | Role-based paths with projects and resources |
+| Reading list | `/reading` | 25 | Classic papers and engineering posts, plus a live, filtered Hacker News feed |
+
+Every lesson follows one structure:
+1. plain-English intro
+2. how it works
+3. worked example traced step by step
+4. code
+5. complexity or trade-offs
+6. common mistakes
+7. *Go deeper* for senior engineers
+8. interview questions with model answers
+9. practice links
+
+Each lesson is tagged `beginner`, `intermediate` or `advanced`.
+
+### Practice (works offline)
+
+| Tool | Route | What it does |
 |---|---|---|
-| Lessons | `/dsa`, `/system-design`, `/ai-engineering`, `/languages`, `/roadmaps` | Markdown in the repo-root folders. Each section's `README.md` defines the curriculum order (`##` category, `###` subgroup, `- [Title](path)` topics). |
-| Practice | `/patterns`, `/debug`, `/arena`, `/review` | Fully offline. Datasets in `src/data/`. |
-| AI | `/mock`, `/code-review`, `/stories`, tutor panel on every lesson | Server routes in `src/app/api/ai/*`, prompts in `src/lib/ai/prompts.ts`. |
-| Home base | `/dashboard` | Plan, streak heatmap, due reviews, export/import of progress. |
+| Dashboard | `/dashboard` | Today's plan, interview countdown, activity heatmap, progress, export/import |
+| Review queue | `/review` | Spaced repetition (SM-2) on lessons **and patterns**, not memorized solutions |
+| Pattern trainer | `/patterns` | 80 original problems. Spot the right pattern from 27 in 30 seconds |
+| Debug drills | `/debug` | 30 find-the-bug drills, including bugs in AI-written code |
+| Design canvas | `/design` | Drag-and-drop system design with a traffic simulator that shows what breaks first |
+| Arena | `/arena` | Timed rapid-fire quiz, 150 questions |
 
-Progress is stored in `localStorage` (`forge-progress-v2`, auto-migrated from the old `interview-forge-progress` key). There are no accounts.
+### AI practice partners (free, rate-limited)
 
-## Run it
+| Feature | Where | What it does |
+|---|---|---|
+| Mock interviewer | `/mock` | Coding, system design, behavioral and the new AI-assisted round. Ends with a calibrated scorecard that quotes your answers. Optional voice |
+| Job plan | `/plan` | Paste a job post (and optionally your resume) for likely rounds, ranked skills, questions and a weekly plan |
+| Code review | `/code-review` | Bugs reported only with a concrete failing input, plus real vs claimed complexity and follow-ups |
+| Story coach | `/stories` | Bar-raiser STAR feedback that never invents facts, plus a story bank and coverage map |
+| Lesson tutor | every lesson | Explain like I'm new, explain it back, quiz me, twist, interview follow-ups, go deeper |
+| Approach check | DSA lessons | Practice mode hides the code until you explain your approach |
+| Design critique | `/design` | Staff-engineer review of your design; issues highlight the affected components |
+| Review twists | `/review` | A changed-constraint question on a topic you've already learned |
+
+Every AI prompt is written against the biggest complaint about AI prep tools: sycophantic, generic feedback. Scores must cite evidence, bugs must come with failing inputs, and hints come one step at a time.
+
+## Quick start
+
+Requirements: Node.js 20+.
 
 ```bash
+git clone https://github.com/pranavv00/interviewforge.git
+cd interviewforge
 npm install
-cp .env.example .env.local
-npm run dev
+cp .env.example .env.local     # optional: add ANTHROPIC_API_KEY for AI features
+npm run dev                    # http://localhost:3000
 ```
 
-Lessons and offline practice work immediately. For shared AI practice, set `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` on the server. Visitors can also supply their own key through AI settings.
+Lessons and all offline practice work with no configuration. Without an API key, AI panels explain that AI isn't switched on. Visitors can still use their own Anthropic key via **AI settings**.
 
-## Deploying (Vercel)
+## Configuration
 
-Launch checklist, set in Project → Settings → Environment Variables:
+All variables are optional; see [`.env.example`](.env.example) for comments.
 
-| Variable | Needed for |
-|---|---|
-| `ANTHROPIC_API_KEY` | Shared AI features (without it, visitors can still use their own key) |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | A real global daily AI budget across all instances |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `AI_SESSION_SECRET` | Bot protection on AI routes (strongly recommended for a public launch) |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap and OG tags |
+| Variable | Purpose | Default |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Shared key for AI features | – |
+| `AI_DAILY_LIMIT` | AI units per visitor per day (session and IP) | `40` |
+| `AI_GLOBAL_DAILY_UNITS` | Site-wide AI units per day | `2000` |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared quotas across instances (otherwise in-memory per instance) | – |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `AI_SESSION_SECRET` | Cloudflare Turnstile bot protection on AI routes | off |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | Hostnames accepted at verification | request host |
+| `AI_MODEL_INTERACTIVE`, `AI_MODEL_GRADER` | Model for chat-style vs grading features (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) | `claude-opus-5-5` |
+| `TRUST_PROXY_HEADERS` | Trust `x-forwarded-for` off Vercel (only if your proxy overwrites it) | `0` |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for sitemap, canonical URLs and OG tags | `https://interviewforge.com` |
 
-If a deployment is blocked with "Git author must have access to the project", connect the committing GitHub account to your Vercel account (Account Settings → Authentication) or add it to the project's team.
+## Deploying to Vercel
 
-## AI features
+1. Import the repo in Vercel (framework: Next.js, no build settings needed).
+2. Add environment variables. For a public launch, set at least:
+   - `ANTHROPIC_API_KEY`
+   - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: without these, the daily budget is per instance and not a real cap
+   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` and `AI_SESSION_SECRET` (`openssl rand -hex 32`): bot protection
+   - `NEXT_PUBLIC_SITE_URL`
+3. Deploy. Lesson markdown is bundled with the AI routes via `outputFileTracingIncludes` in `next.config.ts`.
 
-AI practice is free, no login. The tutor and mock interviewer stream replies. The server validates structured results for job plans, scorecards, code reviews, story coaching, approach checks, review twists and design critiques.
+If a deployment is blocked with *"Git author must have access to the project"*, connect the committing GitHub account to your Vercel account (**Account Settings → Authentication**) or add it to the project's team.
 
-**Before public launch, we strongly recommend enabling Turnstile and configuring Upstash.** Confirm that your ingress overwrites the trusted IP header, restrict access to the origin and exclude request bodies, cookies and authentication headers (including `x-forge-byok`) from proxy and monitoring logs.
+## Project structure
 
-### Human verification
+```text
+.
+├── dsa/ system-design/ ai-engineering/ languages/   # lesson markdown, one folder per section
+├── roadmaps/ blogs/                                 # roadmap and blog markdown
+├── docs/                                            # research and AI operations notes
+└── src/
+    ├── app/                  # Next.js App Router pages and API routes
+    │   └── api/ai/           # tutor, mock, scorecard, code-review, story, plan,
+    │                         # approach, twist, design-review, verify, status
+    ├── components/
+    │   ├── ui/               # design-system primitives (Button, Card, Badge, ...)
+    │   ├── shell/            # top nav, ⌘K command palette, theme toggle
+    │   ├── content/          # lesson reader, docs layout, curriculum, outline
+    │   ├── ai/               # AI UIs (mock, code review, stories, tutor, settings)
+    │   ├── design/           # system design canvas and simulator
+    │   ├── practice/ plan/ reading/ start/ roadmap/
+    ├── data/                 # patterns, drills, questions, glossary, reading list
+    └── lib/
+        ├── ai/               # server guard, quotas, sessions, models, prompts, validation
+        ├── content.ts        # markdown loading and curriculum parsing
+        ├── progress.ts       # local progress store (streaks, SM-2 reviews, plan)
+        └── nav.ts            # single source of truth for navigation
+```
 
-Turnstile is optional. Leave both Turnstile keys empty to disable it. To enable it, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` at build time, `TURNSTILE_SECRET_KEY` on the server and a separate random `AI_SESSION_SECRET` on all instances. Generate the latter with `openssl rand -hex 32`. With both Turnstile keys present, a missing signing secret blocks requests and produces a server error log.
+## Writing content
 
-Set `TURNSTILE_ALLOWED_HOSTNAMES` to a comma-separated list of exact hostnames without schemes or ports. Otherwise verification uses the request Host without the port. The server checks the `forge-ai` action and hostname, then reserves the token digest for five minutes before issuing a signed, HttpOnly `forge_ai` cookie for 12 hours. New checks need a working replay store when Redis is configured. The browser retries the original request once, provided the selected credential is unchanged.
+Lessons are plain markdown files. To add one:
 
-### Limits and deployment
+1. Create `dsa/<topic>/<slug>.md` (or the matching section folder) with frontmatter:
 
-- The daily shared allowance defaults to 40 units per signed session and per IP (`AI_DAILY_LIMIT`), with a 2,000-unit site budget (`AI_GLOBAL_DAILY_UNITS`). Both reset at midnight UTC. The IP cap applies even when there is no verification cookie. Requests without a valid trusted IP share one bucket with half the usual cap, rounded up.
-- On Vercel we read only `x-vercel-forwarded-for`. Elsewhere the ingress must overwrite or strip `x-real-ip`. If that header is absent, set `TRUST_PROXY_HEADERS=1` only when your proxy overwrites the first `x-forwarded-for` address. Untrusted addresses are omitted from verification.
-- Set both `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` with write access for atomic reservations and replay protection. A partial configuration or an outage blocks shared requests with HTTP 503 after one quick retry. Personal keys use local request limits if the quota store is unavailable.
-- With both Redis settings blank, quotas and replay checks run in memory per process. This suits development and small single-instance deployments. Restarts reset counters and multiple instances each have a separate budget. Production logs a warning once per process.
-- Units are reserved after validation, immediately before the model call. Upstream failures can still count. The estimate adds one unit per 4,000 serialized request characters and one per 2,000 allowed output tokens, applies a model weight and rounds up to at least one unit. Job plans allow up to 8,000 output tokens. This budget estimates usage and cannot guarantee a fixed spend.
-- `AI_MODEL_INTERACTIVE` selects the chat, approach and twist model. `AI_MODEL_GRADER` selects the planning and review model. Each accepts `claude-opus-5-5` (default, weight 1), `claude-sonnet-5-5` (0.75) or `claude-haiku-5-5` (0.5). Invalid values warn and use the default. Opus and Sonnet enable server-side fallbacks.
+   ```yaml
+   ---
+   title: "Sliding Window"
+   description: "One sentence shown in listings."
+   difficulty: intermediate   # beginner | intermediate | advanced
+   ---
+   ```
 
-### Personal keys and plan privacy
+2. Add it to the section's `README.md` curriculum in order. `##` is a category, `###` a subgroup, and topics are `- [Title](folder/slug)`.
+3. Write the body without a top-level `#` heading; the page renders the title. Use `##` sections.
 
-AI settings stores a personal key in this tab’s `sessionStorage` by default. **Remember on this device** opts into `localStorage` across tabs and restarts. Keys saved by older versions without consent are ignored and cleared when AI settings initialize. Visitors can replace or remove their key. The server forwards the captured key only to Anthropic and never saves or logs it. Anthropic bills its owner. Personal keys have a separate 200-request daily limit per session and IP, with the same unknown-IP reduction and verification rules.
+Supported formatting:
+- GitHub-flavored markdown, tables, and fenced code with a language tag
+- callouts (`> [!TIP]`, `> [!NOTE]`, `> [!WARNING]`)
+- ASCII diagrams in ```` ```text ```` blocks (Mermaid isn't supported)
+- YouTube links on their own line become embeds
+- internal links use site paths such as `[Prefix Sum](/dsa/arrays/prefix-sum)`
 
-Remove sensitive details before submitting a job post or resume. The server filters common email addresses, phone numbers, street addresses, URLs and handles before contacting the model and again in returned plan text. Pattern matching can miss details. The browser saves the generated plan, including job quotes and gap notes. Matching mocks transfer the role and focus through a one-time tab storage entry. Only track and level appear in the URL.
+The reader generates the table of contents, reading time, previous/next links, search index and sitemap entries automatically.
+
+## How the AI features work
+
+- **Model:** Claude via the official `@anthropic-ai/sdk`, defaulting to `claude-opus-5-5` with server-side refusal fallbacks. Chat features stream text. Graders return structured JSON that is validated at runtime before it reaches the UI.
+- **Grounding:** the tutor, approach check and twists read the lesson from disk on the server, so clients can't inject context. Job-plan links are validated against the site's real routes.
+- **Abuse and cost controls:**
+  - same-origin checks and request size limits
+  - per-visitor (session + IP) and global daily budgets, enforced atomically via Upstash. If Upstash is configured but unreachable, shared AI fails closed instead of overspending.
+  - optional Turnstile verification
+- **Privacy:** no accounts. Job posts and resumes have contact details redacted before reaching the model. Personal API keys stay in the browser tab by default and are never stored or logged by the server.
+
+Full operational details (quota units, IP trust, Turnstile, personal keys, privacy) are in [`docs/AI-OPERATIONS.md`](docs/AI-OPERATIONS.md).
 
 ## Design system
 
-Tokens live in `src/app/globals.css` (dark and light themes, one ember accent). Primitives live in `src/components/ui`. Shell components (top nav, ⌘K palette, theme) live in `src/components/shell`. Navigation comes from a single source, `src/lib/nav.ts`.
+- **Tokens:** `src/app/globals.css` holds dark and light themes, ink and paper neutrals, hairline borders and a single ember accent. Components use token utilities only (`bg-surface`, `text-fg-muted`, `border-line`, `text-accent`, ...), never raw colors.
+- **Type:** Geist Sans and Geist Mono, with Instrument Serif for occasional display accents.
+- **Primitives:** `src/components/ui`. The navigation config in `src/lib/nav.ts` drives the top nav, mobile menu, footer and ⌘K palette.
+- **Accessibility:** semantic landmarks, visible focus, labelled controls, keyboard shortcuts that never fire while typing, and `prefers-reduced-motion` support.
 
-Research behind the product decisions: [`docs/RESEARCH.md`](docs/RESEARCH.md).
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build (static generation of every lesson page) |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Type-check |
+
+## Further reading
+
+- [`docs/RESEARCH.md`](docs/RESEARCH.md): the market and user research behind the product decisions
+- [`docs/AI-OPERATIONS.md`](docs/AI-OPERATIONS.md): running the AI features safely in production
