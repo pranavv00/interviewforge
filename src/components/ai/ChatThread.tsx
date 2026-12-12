@@ -45,7 +45,7 @@ export function MessageList({
   const endRef = useRef<HTMLDivElement>(null);
   const last = messages[messages.length - 1];
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+    endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [messages.length, last?.content.length]);
 
   return (
