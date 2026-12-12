@@ -1,12 +1,13 @@
 import { readJSON, generateJSON, guard, jsonError, toErrorResponse } from "@/lib/ai/server";
-import { MOCK_LEVELS, MOCK_TRACKS, SCORECARD_SCHEMA, scorecardSystem, type MockLevel, type MockTrack } from "@/lib/ai/prompts";
+import { scorecardSchema } from "@/lib/ai/validate";
+import { MOCK_LEVELS, MOCK_TRACKS, scorecardSystem, type MockLevel, type MockTrack } from "@/lib/ai/prompts";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
 
 export async function POST(req: Request) {
-  const blocked = guard(req);
-  if (blocked) return blocked;
+  const ctx = await guard(req, { kind: "grader" });
+  if (ctx instanceof Response) return ctx;
   try {
     const body = await readJSON(req);
     if (!body) return jsonError(413, "too_large", "That request is too large.");
@@ -14,13 +15,15 @@ export async function POST(req: Request) {
     const level = body.level as MockLevel;
     if (!MOCK_TRACKS.includes(track) || !MOCK_LEVELS.includes(level)) return jsonError(400, "bad_request", "Unknown track or level.");
     // Transcript may end on either role. Validate each turn directly.
-    const raw: unknown[] = Array.isArray(body.turns) ? body.turns.slice(0, 62) : [];
+    if (!Array.isArray(body.turns) || body.turns.length > 62) return jsonError(400, "bad_request", "Invalid transcript.");
+    const raw: unknown[] = body.turns;
     const turns: { role: "user" | "assistant"; content: string }[] = [];
     let total = 0;
     for (const t of raw) {
       const r = (t as { role?: unknown })?.role;
       const c = (t as { content?: unknown })?.content;
-      if ((r !== "user" && r !== "assistant") || typeof c !== "string") return jsonError(400, "bad_request", "Invalid transcript.");
+      if ((r !== "user" && r !== "assistant") || typeof c !== "string" || !c.trim()) return jsonError(400, "bad_request", "Invalid transcript.");
+      if (r === "user" && c.trim().length > 6000) return jsonError(400, "bad_request", "Answer too long to score.");
       const content = c.trim().slice(0, 6000);
       total += content.length;
       turns.push({ role: r, content });
@@ -33,12 +36,13 @@ export async function POST(req: Request) {
       .map((t) => `${t.role === "user" ? "CANDIDATE" : "INTERVIEWER"}: ${t.content}`)
       .join("\n\n");
     const result = await generateJSON({
+      ctx,
       system: scorecardSystem({ track, level }),
       prompt: `<transcript>\n${transcript}\n</transcript>\n\nWrite the scorecard.`,
-      schema: SCORECARD_SCHEMA,
+      schema: scorecardSchema(track),
       effort: "medium",
     });
-    if ("refused" in (result as object)) return jsonError(422, "refused", "Couldn't score this transcript.");
+    if ("refused" in result) return jsonError(422, "refused", "Couldn't score this transcript.");
     return Response.json(result);
   } catch (err) {
     return toErrorResponse(err);

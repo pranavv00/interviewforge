@@ -2,12 +2,12 @@
 
 import {
   Map, Binary, Network, Sparkles, Code2, MessagesSquare, ScanSearch, Repeat, Zap, FileCode2,
-  BookUser, FileText, Newspaper, LayoutDashboard, Bug, Compass, Library, Circle, type LucideIcon,
+  BookUser, FileText, Newspaper, LayoutDashboard, Bug, Compass, Library, BriefcaseBusiness, Workflow, Circle, type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   Map, Binary, Network, Sparkles, Code2, MessagesSquare, ScanSearch, Repeat, Zap, FileCode2,
-  BookUser, FileText, Newspaper, LayoutDashboard, Bug, Compass, Library,
+  BookUser, FileText, Newspaper, LayoutDashboard, Bug, Compass, Library, BriefcaseBusiness, Workflow,
 };
 
 export function Icon({ name, className }: { name: string; className?: string }) {

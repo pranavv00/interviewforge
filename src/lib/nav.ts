@@ -28,7 +28,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "Practice",
     links: [
+      { title: "Job Plan", href: "/plan", description: "Paste a job post, get a tailored plan", icon: "BriefcaseBusiness", badge: "AI" },
       { title: "AI Mock Interview", href: "/mock", description: "Live interviewer with a scorecard", icon: "MessagesSquare", badge: "AI" },
+      { title: "Design Canvas", href: "/design", description: "Sketch, load-test and critique a system design", icon: "Workflow", badge: "New" },
       { title: "Pattern Trainer", href: "/patterns", description: "Spot the pattern in 30 seconds", icon: "ScanSearch" },
       { title: "Debug Drills", href: "/debug", description: "Find the bug, including AI-written code", icon: "Bug" },
       { title: "Review Queue", href: "/review", description: "Spaced repetition for what you learned", icon: "Repeat" },
