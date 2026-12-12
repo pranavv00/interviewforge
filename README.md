@@ -23,6 +23,19 @@ npm run dev
 
 Lessons and offline practice work immediately. For shared AI practice, set `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` on the server. Visitors can also supply their own key through AI settings.
 
+## Deploying (Vercel)
+
+Launch checklist, set in Project → Settings → Environment Variables:
+
+| Variable | Needed for |
+|---|---|
+| `ANTHROPIC_API_KEY` | Shared AI features (without it, visitors can still use their own key) |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | A real global daily AI budget across all instances |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `AI_SESSION_SECRET` | Bot protection on AI routes (strongly recommended for a public launch) |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap and OG tags |
+
+If a deployment is blocked with "Git author must have access to the project", connect the committing GitHub account to your Vercel account (Account Settings → Authentication) or add it to the project's team.
+
 ## AI features
 
 AI practice is free, no login. The tutor and mock interviewer stream replies. The server validates structured results for job plans, scorecards, code reviews, story coaching, approach checks, review twists and design critiques.
