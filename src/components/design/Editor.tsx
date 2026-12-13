@@ -176,13 +176,16 @@ export default function Editor({ initial, designs, saveFailed }: { initial: Desi
     const t = setTimeout(() => saveNow(d), 400);
     return () => clearTimeout(t);
   }, [base, meta, doc]);
-  useEffect(
-    () => () => {
-      const d = pendingSave.current;
-      if (d && contentKey(d) !== savedKey.current) designActions.save(d, savedRev.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    const flush = () => {
+      if (pendingSave.current) saveNow(pendingSave.current);
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
 
   // Another tab saved. If this is the open design: reload when we have nothing unsaved;
   // otherwise save now, which keeps their version as a separate copy instead of overwriting it.
