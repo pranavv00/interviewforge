@@ -1,0 +1,9 @@
+ts	phase	decision	why	evidence	result
+2026-12-13T21:57:07Z	dependencies	Updated Next.js, React and compatible dependencies	npm reported critical advisories	/tmp/ifaudit, /tmp/ifdeps, /tmp/ifbuild	Audit clean and production build passed. Two new lint errors.
+2026-12-13T21:57:41Z	baseline	Tested user flows on the upgraded production build	Check failures before editing the app	/tmp/ifred	All sitemap pages rendered. Four regressions reproduced.
+2026-12-13T21:59:13Z	progress	Shared backup validation and one storage listener	Malformed records crashed the dashboard and cleared records remained visible	/tmp/ifprogress	Both Chrome regressions passed
+2026-12-13T22:01:39Z	stories	Read latest drafts on save and report failed writes	A stale tab replaced the entire bank	/tmp/ifstory	Story and canvas tests passed. Shortcut focus still failed.
+2026-12-13T22:04:39Z	search	Load topics when search opens and reuse them	All pages included the full topic list	/tmp/ifsize, /tmp/ifnine	195 topic URLs verified. Gzipped homepage shrank from 35131 to 19986 bytes.
+2026-12-13T22:05:44Z	progress	Recover valid fields independently in local records	One bad review list caused a saved plan to disappear on the next write	/tmp/ifpartial, /tmp/iftwelve	Plan recovery and backup round trip passed
+2026-12-13T22:06:32Z	bundles	Resolve lesson paths within the selected section	Resolving the entire working directory pulled unrelated source into AI bundles	/tmp/iftrace.json, /tmp/iftraces	All four manifests contain all 195 searchable lessons and no src files
+2026-12-13T22:06:32Z	verification	Serialized concurrent story saves with Web Locks where available and rebuilt	The review found a possible race between overlapping writes	/tmp/ifbuild, /tmp/iftests, /tmp/iffinalsize	14 tests passed including concurrent saves and 290 sitemap pages. Final gzip size 19984 bytes. Live provider calls excluded.

@@ -675,22 +675,7 @@ export default function Canvas(props: CanvasProps) {
                   </span>
                 )}
               </div>
-              {showHandles &&
-                (["top", "right", "bottom", "left"] as Side[]).map((side) => (
-                  <span
-                    key={side}
-                    aria-hidden="true"
-                    title="Drag to connect"
-                    onPointerDown={(e) => onHandleDown(e, n, side)}
-                    className={cn(
-                      "absolute z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 cursor-crosshair rounded-full border-[1.5px] border-accent bg-bg transition-transform hover:scale-125",
-                    )}
-                    style={{
-                      left: side === "left" ? 0 : side === "right" ? NODE_W : NODE_W / 2,
-                      top: side === "top" ? 0 : side === "bottom" ? NODE_H : NODE_H / 2,
-                    }}
-                  />
-                ))}
+              {showHandles && <ConnectionHandles onPointerDown={(event, side) => onHandleDown(event, n, side)} />}
             </div>
           );
         })}
@@ -853,4 +838,22 @@ function Minimap({ doc, view, size, setView }: { doc: Doc; view: View; size: { w
       <rect x={mx(vx0)} y={my(vy0)} width={(vx1 - vx0) * s} height={(vy1 - vy0) * s} rx={2} fill="none" strokeWidth={1} className="stroke-accent" />
     </svg>
   );
+}
+
+function ConnectionHandles({ onPointerDown }: { onPointerDown: (event: React.PointerEvent, side: Side) => void }) {
+  return (["top", "right", "bottom", "left"] as Side[]).map((side) => (
+    <span
+      key={side}
+      aria-hidden="true"
+      title="Drag to connect"
+      onPointerDown={(e) => onPointerDown(e, side)}
+      className={cn(
+        "absolute z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 cursor-crosshair rounded-full border-[1.5px] border-accent bg-bg transition-transform hover:scale-125",
+      )}
+      style={{
+        left: side === "left" ? 0 : side === "right" ? NODE_W : NODE_W / 2,
+        top: side === "top" ? 0 : side === "bottom" ? NODE_H : NODE_H / 2,
+      }}
+    />
+  ));
 }

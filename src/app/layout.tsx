@@ -6,7 +6,7 @@ import TopNav from "@/components/shell/TopNav";
 import CommandPalette from "@/components/shell/CommandPalette";
 import Footer from "@/components/Footer";
 import { themeScript } from "@/components/shell/ThemeToggle";
-import { getSearchIndex } from "@/lib/search-index";
+import { getSearchPages } from "@/lib/search-index";
 import { SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -58,8 +58,6 @@ const jsonLd = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const searchIndex = getSearchIndex();
-
   return (
     <html
       lang="en"
@@ -75,7 +73,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <TopNav />
         <main id="main" className="min-h-[70vh]">{children}</main>
         <Footer />
-        <CommandPalette items={searchIndex} />
+        <CommandPalette pages={getSearchPages()} />
         <Analytics />
       </body>
     </html>
