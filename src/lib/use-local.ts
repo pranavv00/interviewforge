@@ -6,11 +6,11 @@ const EVENT = "forge-local-change";
 const cache = new Map<string, { raw: string | null; value: unknown }>();
 
 /** JSON value in localStorage, shared across components and tabs, SSR-safe (server snapshot = fallback). */
-export function useLocalJSON<T>(key: string, fallback: T): [T, (next: T) => void] {
+export function useLocalJSON<T>(key: string, fallback: T): [T, (next: T) => boolean] {
   const subscribe = useCallback(
     (cb: () => void) => {
       const on = (e: Event) => {
-        if (e instanceof StorageEvent ? e.key === key : (e as CustomEvent).detail === key) cb();
+        if (e instanceof StorageEvent ? e.key === null || e.key === key : (e as CustomEvent).detail === key) cb();
       };
       window.addEventListener("storage", on);
       window.addEventListener(EVENT, on);
@@ -40,8 +40,11 @@ export function useLocalJSON<T>(key: string, fallback: T): [T, (next: T) => void
     (next: T) => {
       try {
         localStorage.setItem(key, JSON.stringify(next));
-      } catch {}
+      } catch {
+        return false;
+      }
       window.dispatchEvent(new CustomEvent(EVENT, { detail: key }));
+      return true;
     },
     [key],
   );

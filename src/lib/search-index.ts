@@ -1,4 +1,4 @@
-import { getAllContent, type ContentNode } from "@/lib/content";
+import { getContentRoutes } from "@/lib/content";
 import { CONTENT_SECTIONS, NAV_GROUPS } from "@/lib/nav";
 
 export type SearchItem = {
@@ -9,8 +9,7 @@ export type SearchItem = {
   kind: "page" | "topic";
 };
 
-/** Flat list of every navigable page and markdown topic, for the command palette. */
-export function getSearchIndex(): SearchItem[] {
+export function getSearchPages(): SearchItem[] {
   const items: SearchItem[] = [];
 
   for (const group of NAV_GROUPS) {
@@ -20,22 +19,26 @@ export function getSearchIndex(): SearchItem[] {
   }
   items.push({ title: "Dashboard", href: "/dashboard", section: "Pages", description: "Your plan, streak and reviews", kind: "page" });
 
-  const walk = (nodes: ContentNode[], section: string) => {
-    for (const node of nodes) {
-      if (node.type === "directory") {
-        walk(node.children ?? [], section);
-      } else if (!/readme\.md$/i.test(node.path)) {
-        items.push({
-          title: node.title,
-          href: "/" + node.path.replace(/\.md$/, ""),
-          section,
-          description: node.description,
-          kind: "topic",
-        });
-      }
-    }
-  };
-
-  for (const s of CONTENT_SECTIONS) walk(getAllContent(s.dir), s.title);
   return items;
+}
+
+export function getSearchTopics(): SearchItem[] {
+  const items: SearchItem[] = [];
+  for (const { dir, title } of CONTENT_SECTIONS) {
+    for (const [base, { topic }] of getContentRoutes(dir)) {
+      if (!topic) continue;
+      items.push({
+        title: topic.title,
+        href: "/" + base,
+        section: title,
+        description: topic.description,
+        kind: "topic",
+      });
+    }
+  }
+  return items;
+}
+
+export function getSearchIndex() {
+  return [...getSearchPages(), ...getSearchTopics()];
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, BookmarkPlus, Check, Trash2 } from "lucide-react";
 import { BEHAVIORAL_QUESTIONS } from "@/data/behavioral";
 import { AIError, postJSON, useAIStatus } from "@/lib/ai/client";
+import { useLocalJSON } from "@/lib/use-local";
 import { progressActions } from "@/lib/progress";
 import { Badge, Button, Card, Eyebrow } from "@/components/ui";
 import { cn, titleize } from "@/lib/utils";
@@ -27,12 +28,12 @@ type SavedStory = { id: string; title: string; questionId?: string; competency?:
 const KEY = "forge-stories";
 const SCORE_LABEL = ["", "Would hurt you", "Weak", "Solid", "Memorable"];
 
-function load(): SavedStory[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) || "[]");
-  } catch {
-    return [];
-  }
+const EMPTY_STORIES: SavedStory[] = [];
+
+function isStoryList(value: unknown): value is SavedStory[] {
+  return Array.isArray(value) && value.every(s => s && typeof s.id === "string" &&
+    typeof s.title === "string" && typeof s.draft === "string" &&
+    (s.competency === undefined || typeof s.competency === "string"));
 }
 
 const PLACEHOLDER = `Situation: Our checkout service started timing out during a sale…
@@ -50,29 +51,38 @@ export default function StoryBuilder() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<AIError | null>(null);
   const [result, setResult] = useState<Coaching | null>(null);
-  const [stories, setStories] = useState<SavedStory[]>([]);
+  const [stored, setStories] = useLocalJSON(KEY, EMPTY_STORIES);
+  const stories = isStoryList(stored) ? stored : EMPTY_STORIES;
   const [activeStory, setActiveStory] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-
-  useEffect(() => setStories(load()), []);
 
   const question = BEHAVIORAL_QUESTIONS.find((q) => q.id === questionId);
   const visibleQs = BEHAVIORAL_QUESTIONS.filter((q) => q.competency === competency);
   const covered = new Set(stories.map((s) => s.competency).filter(Boolean));
 
-  const persist = (update: (prev: SavedStory[]) => SavedStory[]) => {
-    setStories((prev) => {
-      const next = update(prev);
-      localStorage.setItem(KEY, JSON.stringify(next));
-      return next;
-    });
+  const persist = async (update: (prev: SavedStory[]) => SavedStory[]) => {
+    const write = () => {
+      const current: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+      return isStoryList(current) && setStories(update(current));
+    };
+    try {
+      const success = navigator.locks ? await navigator.locks.request(KEY, write) : write();
+      if (success) {
+        setError(null);
+        return true;
+      }
+    } catch {
+      // Leave the original story bank intact if it cannot be read.
+    }
+    setError(new AIError("storage", "Could not update the story bank. Copy your draft before leaving this page."));
+    return false;
   };
 
-  const save = (score?: number) => {
+  const save = async (score?: number) => {
     const id = activeStory ?? crypto.randomUUID();
     const title = draft.trim().split("\n")[0].replace(/^situation:\s*/i, "").slice(0, 70) || "Untitled story";
     const story: SavedStory = { id, title, questionId: questionId || undefined, competency: question?.competency, draft, score, updated: Date.now() };
-    persist((prev) => [story, ...prev.filter((s) => s.id !== id)]);
+    if (!await persist((prev) => [story, ...prev.filter((s) => s.id !== id)])) return;
     setActiveStory(id);
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
@@ -90,7 +100,7 @@ export default function StoryBuilder() {
       progressActions.logActivity();
       // Attach the score only to the story that was coached, and only if it still exists unchanged.
       if (submittedId) {
-        persist((prev) => prev.map((s) => (s.id === submittedId && s.draft === submittedDraft ? { ...s, score: r.score, updated: Date.now() } : s)));
+        await persist((prev) => prev.map((s) => (s.id === submittedId && s.draft === submittedDraft ? { ...s, score: r.score, updated: Date.now() } : s)));
       }
       requestAnimationFrame(() => document.getElementById("story-result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (e) {
@@ -264,7 +274,11 @@ export default function StoryBuilder() {
                   <button
                     type="button"
                     aria-label={`Delete ${s.title}`}
-                    onClick={() => { persist((prev) => prev.filter((x) => x.id !== s.id)); if (activeStory === s.id) setActiveStory(null); }}
+                    onClick={async () => {
+                      if (await persist(prev => prev.filter(x => x.id !== s.id))) {
+                        setActiveStory(current => current === s.id ? null : current);
+                      }
+                    }}
                     className="rounded p-1 text-fg-subtle opacity-0 hover:text-danger focus:opacity-100 group-hover:opacity-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

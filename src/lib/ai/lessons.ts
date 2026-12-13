@@ -10,9 +10,9 @@ export function readLesson(topicPath: string): { title: string; body: string } |
   const section = topicPath.split("/")[0];
   if (!ALLOWED_DIRS.has(section)) return null;
   try {
-    const root = fs.realpathSync(path.resolve(process.cwd(), section));
-    const full = fs.realpathSync(path.resolve(process.cwd(), topicPath));
-    if (root !== path.join(fs.realpathSync(process.cwd()), section)) return null;
+    const root = path.resolve(section);
+    const full = fs.realpathSync(topicPath);
+    if (fs.lstatSync(root).isSymbolicLink()) return null;
     if (!full.startsWith(root + path.sep) || !full.endsWith(".md") || !fs.statSync(full).isFile()) return null;
     const raw = fs.readFileSync(full, "utf-8").replace(/\r\n/g, "\n");
     const fm = raw.match(/^---\n([\s\S]*?)\n---/);

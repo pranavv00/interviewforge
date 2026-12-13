@@ -84,8 +84,52 @@ const EMPTY: ProgressState = {
 /* Storage + subscription                                              */
 /* ------------------------------------------------------------------ */
 
+function record(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function count(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function date(value: unknown) {
+  return typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value) &&
+    localDateKey(new Date(value + "T12:00:00")) === value;
+}
+
+export function validBackup(value: unknown): value is ProgressState {
+  if (!record(value) || value.version !== 2) return false;
+  const { completed, activity, reviews, patternStats, plan, recent } = value;
+  return count(value.currentStreak) && count(value.maxStreak) &&
+    (value.lastActiveDate === null || date(value.lastActiveDate)) &&
+    record(plan) && (plan.role === undefined || typeof plan.role === "string") &&
+    (plan.hoursPerWeek === undefined || (typeof plan.hoursPerWeek === "number" && Number.isFinite(plan.hoursPerWeek))) &&
+    (plan.interviewDate === undefined || date(plan.interviewDate)) &&
+    (plan.focus === undefined || (Array.isArray(plan.focus) && plan.focus.every(f => typeof f === "string"))) &&
+    record(completed) && Object.values(completed).every(c => record(c) && typeof c.title === "string" && count(c.at)) &&
+    record(activity) && Object.entries(activity).every(([key, n]) => date(key) && count(n)) &&
+    record(patternStats) && Object.values(patternStats).every(s => record(s) && count(s.right) && count(s.total) && s.right <= s.total) &&
+    record(reviews) && Object.entries(reviews).every(([id, r]) => record(r) && r.id === id && typeof r.title === "string" &&
+      date(r.due) && count(r.interval) && count(r.reps) && count(r.lapses) && typeof r.ease === "number" && Number.isFinite(r.ease)) &&
+    Array.isArray(recent) && recent.every(r => record(r) && typeof r.title === "string" && typeof r.path === "string" &&
+      count(r.at) && typeof r.href === "string" && /^\/[a-z0-9]/i.test(r.href) && !r.href.includes("\\"));
+}
+
+function readProgress(value: unknown): ProgressState {
+  if (validBackup(value)) return value;
+  if (!record(value) || value.version !== 2) return EMPTY;
+
+  const recovered = { ...EMPTY };
+  for (const key of Object.keys(EMPTY)) {
+    if (Object.hasOwn(value, key) && validBackup({ ...EMPTY, [key]: value[key] })) {
+      Object.assign(recovered, { [key]: value[key] });
+    }
+  }
+  return recovered;
+}
+
 let state: ProgressState = EMPTY;
-let loaded = false;
+let stored: string | null | undefined;
 const listeners = new Set<() => void>();
 
 function addDays(dateKey: string, days: number) {
@@ -125,30 +169,29 @@ function migrateLegacy(): ProgressState | null {
 }
 
 function load() {
-  if (loaded || typeof window === "undefined") return;
-  loaded = true;
+  if (typeof window === "undefined") return;
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === 2) {
-        state = { ...EMPTY, ...parsed };
-        return;
-      }
+    if (raw === stored) return;
+    const firstLoad = stored === undefined;
+    stored = raw;
+    if (raw !== null) {
+      state = readProgress(JSON.parse(raw));
+      return;
     }
-    const migrated = migrateLegacy();
-    if (migrated) {
-      state = migrated;
-      persist();
-    }
-  } catch {
-    state = EMPTY;
+    const migrated = firstLoad && migrateLegacy();
+    state = migrated ? readProgress(migrated) : EMPTY;
+    if (migrated) persist();
+  } catch (error) {
+    if (error instanceof SyntaxError) state = EMPTY;
   }
 }
 
 function persist() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const raw = JSON.stringify(state);
+    localStorage.setItem(KEY, raw);
+    stored = raw;
   } catch {
     /* storage full or blocked: keep in memory */
   }
@@ -161,24 +204,26 @@ function set(updater: (s: ProgressState) => ProgressState) {
   listeners.forEach((l) => l());
 }
 
+function onStorage(event: StorageEvent) {
+  if (event.key !== KEY && event.key !== null) return;
+  load();
+  listeners.forEach(listener => listener());
+}
+
 function subscribe(listener: () => void) {
+  if (!listeners.size) {
+    window.addEventListener("storage", onStorage);
+    load();
+  }
   listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      loaded = false;
-      load();
-      listener();
-    }
-  };
-  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
+    if (!listeners.size) window.removeEventListener("storage", onStorage);
   };
 }
 
 function getSnapshot() {
-  load();
+  if (stored === undefined) load();
   return state;
 }
 
@@ -350,16 +395,8 @@ export const progressActions = {
     return JSON.stringify(state, null, 2);
   },
 
-  /** Import from a JSON backup. Returns false if invalid. */
-  importJSON(json: string) {
-    try {
-      const parsed = JSON.parse(json);
-      if (!parsed || parsed.version !== 2) return false;
-      set(() => ({ ...EMPTY, ...parsed }));
-      return true;
-    } catch {
-      return false;
-    }
+  restore(backup: ProgressState) {
+    set(() => backup);
   },
 
   reset() {

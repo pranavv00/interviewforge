@@ -27,8 +27,10 @@ function score(text: string, q: string) {
   return i === q.length ? 20 : 0;
 }
 
-export default function CommandPalette({ items }: { items: SearchItem[] }) {
+export default function CommandPalette({ pages }: { pages: SearchItem[] }) {
   const router = useRouter();
+  const [topics, setTopics] = useState<SearchItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -44,22 +46,24 @@ export default function CommandPalette({ items }: { items: SearchItem[] }) {
   }, []);
 
   useEffect(() => {
+    const onOpen = () => {
+      if (open) return;
+      restoreFocus.current = document.activeElement as HTMLElement;
+      setFailed(false);
+      setOpen(true);
+    };
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || e.repeat) return;
       const target = e.target as HTMLElement;
       const typing = target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        restoreFocus.current = document.activeElement as HTMLElement;
-        setOpen((o) => !o);
+        if (open) close();
+        else onOpen();
       } else if (e.key === "/" && !typing) {
         e.preventDefault();
-        restoreFocus.current = document.activeElement as HTMLElement;
-        setOpen(true);
+        onOpen();
       }
-    };
-    const onOpen = () => {
-      restoreFocus.current = document.activeElement as HTMLElement;
-      setOpen(true);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_PALETTE_EVENT, onOpen);
@@ -67,13 +71,34 @@ export default function CommandPalette({ items }: { items: SearchItem[] }) {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener(OPEN_PALETTE_EVENT, onOpen);
     };
-  }, []);
+  }, [close, open]);
+
+  useEffect(() => {
+    if (!open || topics) return;
+    const controller = new AbortController();
+    fetch("/search-topics.json", { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error();
+        return response.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data)) throw new Error();
+        setTopics(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [open, topics]);
 
   useEffect(() => {
     if (open) requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
   const entries = useMemo<Entry[]>(() => {
+    if (!open) return [];
+    const q = query.trim().toLowerCase();
+    const items = q && topics ? pages.concat(topics) : pages;
     const actions: Entry[] = [
       { id: "a-dash", title: "Open dashboard", group: "Actions", href: "/dashboard", icon: "action" },
       { id: "a-theme", title: "Toggle light / dark theme", group: "Actions", action: "theme", icon: "action" },
@@ -89,15 +114,14 @@ export default function CommandPalette({ items }: { items: SearchItem[] }) {
         icon: it.kind,
       })),
     ];
-    const q = query.trim().toLowerCase();
-    if (!q) return all.filter((e) => e.icon !== "topic").slice(0, 14);
+    if (!q) return all.slice(0, 14);
     return all
       .map((e) => ({ e, s: Math.max(score(e.title, q), score(e.group, q) * 0.5, e.subtitle ? score(e.subtitle, q) * 0.4 : 0) }))
       .filter((x) => x.s > 0)
       .sort((a, b) => b.s - a.s)
       .slice(0, 30)
       .map((x) => x.e);
-  }, [items, query]);
+  }, [open, pages, topics, query]);
 
   const activate = (e: Entry | undefined) => {
     if (!e) return;
@@ -116,7 +140,7 @@ export default function CommandPalette({ items }: { items: SearchItem[] }) {
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, entries.length - 1));
+      setActive((a) => Math.min(a + 1, Math.max(0, entries.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
@@ -160,7 +184,12 @@ export default function CommandPalette({ items }: { items: SearchItem[] }) {
           <Kbd>esc</Kbd>
         </div>
         <div ref={listRef} id="palette-list" role="listbox" className="max-h-[52vh] overflow-y-auto p-2">
-          {entries.length === 0 && <p className="px-3 py-10 text-center text-sm text-fg-muted">No results for “{query}”.</p>}
+          {query && !topics && (
+            <p role="status" className="px-3 py-2 text-sm text-fg-muted">
+              {failed ? "Topic search unavailable. Reopen search to retry." : "Loading topics…"}
+            </p>
+          )}
+          {topics && entries.length === 0 && <p className="px-3 py-10 text-center text-sm text-fg-muted">No results for “{query}”.</p>}
           {entries.map((e, i) => {
             const header = i === 0 || e.group !== entries[i - 1].group;
             const Ico = e.icon === "action" ? (e.id === "a-theme" ? SunMoon : LayoutDashboard) : e.icon === "topic" ? FileText : ArrowRight;
