@@ -109,11 +109,14 @@ export default function TopicTutor({ topicPath, title }: { topicPath: string; ti
                 {chat.error && <AIErrorNote error={chat.error} className="mt-4" />}
               </div>
               <div className={cn("border-t border-line p-4")}>
+                {!chat.maxChars && !chat.streaming && <p role="status">Conversation limit reached. Use Start over to continue.</p>}
                 <Composer
+                  maxChars={chat.maxChars}
+                  remainingTurns={chat.remainingTurns}
                   onSend={(t) => chat.send(t)}
                   onStop={chat.stop}
                   streaming={chat.streaming}
-                  disabled={configured === false}
+                  disabled={configured === false || !chat.maxChars}
                   placeholder="Ask, answer, or explain…"
                   autoFocus
                 />

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Badge, Button, EmptyState } from "@/components/ui";
-import { localPreference } from "@/components/start/localPreference";
+import { parseReadingMarks, readingMarks } from "@/components/start/localPreference";
 import { READINGS, type Reading } from "@/data/reading-list";
 import { cn, titleize } from "@/lib/utils";
 
@@ -17,17 +17,6 @@ const kinds: Record<Reading["kind"], string> = {
   guide: "Guide",
   paper: "Paper",
 };
-
-const marks = localPreference("forge-reading-done");
-
-function readIds(raw: string) {
-  try {
-    const saved: unknown = JSON.parse(raw || "[]");
-    return new Set(READINGS.filter(({ id }) => Array.isArray(saved) && saved.includes(id)).map(({ id }) => id));
-  } catch {
-    return new Set<string>();
-  }
-}
 
 function Filters({ label, options, value, onChange }: {
   label: string;
@@ -59,8 +48,9 @@ function Filters({ label, options, value, onChange }: {
 export default function Classics({ lessonTitles }: { lessonTitles: Record<string, string> }) {
   const [topic, setTopic] = useState("All");
   const [level, setLevel] = useState("All");
-  const { value, temporary } = marks.useValue();
-  const done = readIds(value);
+  const { value, temporary } = readingMarks.useValue();
+  const saved = parseReadingMarks(value);
+  const done = new Set(READINGS.filter(item => saved.has(item.id)).map(item => item.id));
   const matches = READINGS.filter((item) =>
     (topic === "All" || item.topics.includes(topic)) &&
     (level === "All" || item.level === level.toLowerCase())
@@ -70,7 +60,7 @@ export default function Classics({ lessonTitles }: { lessonTitles: Record<string
     const next = new Set(done);
     if (checked) next.add(id);
     else next.delete(id);
-    marks.write(JSON.stringify([...next]));
+    readingMarks.write(JSON.stringify([...next]));
   }
 
   return (

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, Flame } from "lucide-react";
 import { Badge, ButtonLink, Card, Container, PageHeader, Progress } from "@/components/ui";
+import { useDailyChecks } from "@/components/practice/daily";
+import { roadmapFinished } from "@/components/roadmap/progress";
 import { LoadingPractice } from "@/components/practice/session";
 import type { Topic } from "@/components/practice/topics";
 import { daysUntilInterview, dueReviews, effectiveStreak, isCompleted, useHydrated, useProgress } from "@/lib/progress";
@@ -33,19 +35,13 @@ export default function Dashboard(props: Props) {
   );
 }
 
-function roadmapFinished(topic: Topic, ids: number[]) {
-  if (!ids.length) return false;
-  try {
-    const id = topic.href.slice("/roadmaps/".length);
-    const done: unknown = JSON.parse(localStorage.getItem("roadmap_progress_" + id) ?? "[]");
-    return Array.isArray(done) && ids.every(id => done.includes(id));
-  } catch {
-    return false;
-  }
+function roadmapId(topic: Topic) {
+  return topic.href.slice("/roadmaps/".length);
 }
 
 function Today({ topics, patterns, steps }: Props) {
   const progress = useProgress();
+  const checks = useDailyChecks();
   const [now, setNow] = useState(() => new Date());
   const [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -64,10 +60,11 @@ function Today({ topics, patterns, steps }: Props) {
   const days = daysUntilInterview(progress);
   const streak = effectiveStreak(progress);
   const finished = new Set(topics.filter(t => isCompleted(progress, t.path) ||
-    (t.section === "roadmaps" && roadmapFinished(t, steps[t.path]))).map(t => t.path));
+    (t.section === "roadmaps" && roadmapFinished(roadmapId(t), steps[t.path]))).map(t => t.path));
   const focused = topics.filter(t => !progress.plan.focus?.length || progress.plan.focus.includes(t.section));
   const next = focused.find(t => !finished.has(t.path));
   const studied = focused.some(t => {
+    if (t.section === "roadmaps" && checks["roadmap:" + roadmapId(t)] && finished.has(t.path)) return true;
     const item = progress.completed[t.path];
     return item && localDateKey(new Date(item.at)) === today;
   });
@@ -98,7 +95,7 @@ function Today({ topics, patterns, steps }: Props) {
       />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid min-w-0 gap-5">
-          <Plan key={today + revision} plan={progress.plan} due={dueReviews(progress).length} next={next} studied={studied} focus={weakest[0]?.id} />
+          <Plan key={today + revision} checks={checks} plan={progress.plan} due={dueReviews(progress).length} next={next} studied={studied} focus={weakest[0]?.id} />
           <Card className="p-5 sm:p-6">
             <h2 className="mb-4 text-lg font-semibold tracking-[-0.02em]">Continue reading</h2>
             {progress.recent.length ? (

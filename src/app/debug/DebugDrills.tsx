@@ -112,7 +112,7 @@ function Drill({ drill, next }: { drill: DebugDrill; next?: () => void }) {
     if (checked || !selected.length) return;
     setChecked(true);
     setCheck("debug", true);
-    progressActions.logActivity();
+    progressActions.logDebug();
   }
 
   return (

@@ -33,7 +33,8 @@ export async function importJSON(file: File): Promise<Design | null> {
   if (file.size > 2_000_000) return null;
   try {
     const parsed = JSON.parse(await file.text()) as Record<string, unknown>;
-    const raw = parsed && parsed.format === FORMAT ? parsed.design : parsed;
+    if (parsed?.format !== undefined && (parsed.format !== FORMAT || parsed.version !== 1)) return null;
+    const raw = parsed?.format === FORMAT ? parsed.design : parsed;
     const d = sanitizeDesign(raw);
     if (!d) return null;
     const now = Date.now();

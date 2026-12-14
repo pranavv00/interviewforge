@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarCheck, Shuffle } from "lucide-react";
 import { AIErrorNote, Thinking } from "@/components/ai/AINotice";
 import { AIError, postJSON, useAIStatus } from "@/lib/ai/client";
@@ -22,11 +22,29 @@ export default function ReviewQueue({ lessons }: { lessons: Record<string, Lesso
   const progress = useProgress();
   const hydrated = useHydrated();
   const [graded, setGraded] = useState<Rating[]>([]);
-  const queue = dueReviews(progress);
+  const [today, setToday] = useState(() => localDateKey());
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      setToday(localDateKey(now));
+      const midnight = new Date(now).setHours(24, 0, 0, 0);
+      timer = window.setTimeout(refresh, midnight - now.getTime());
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+  const queue = dueReviews(progress, today);
   const card = queue[0];
-  const week = new Date();
+  const week = new Date(today + "T12:00:00");
   week.setDate(week.getDate() + 7);
-  const upcoming = dueReviews(progress, localDateKey(week)).length - queue.length;
+  const end = localDateKey(week);
+  const upcoming = Object.values(progress.reviews).filter(({ due }) => today < due && due <= end).length;
 
   function grade(rating: Rating) {
     progressActions.review(card.id, card.title, rating);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { setCheck } from "@/components/practice/daily";
 import { Progress } from "@/components/ui";
 import { progressActions } from "@/lib/progress";
 
@@ -36,6 +37,10 @@ function parse(raw: string, ids: number[]) {
   }
 }
 
+export function roadmapFinished(roadmapId: string, ids: number[]) {
+  return ids.length > 0 && parse(read("roadmap_progress_" + roadmapId), ids).length === ids.length;
+}
+
 export function useRoadmapProgress(roadmapId: string, ids: number[]) {
   const key = `roadmap_progress_${roadmapId}`;
   const raw = useSyncExternalStore(subscribe, () => read(key), () => "[]");
@@ -51,6 +56,9 @@ export function useRoadmapProgress(roadmapId: string, ids: number[]) {
       unsaved.delete(key);
     } catch {
       unsaved.set(key, value);
+    }
+    if (previous.length === ids.length || next.length === ids.length) {
+      setCheck("roadmap:" + roadmapId, next.length === ids.length);
     }
     window.dispatchEvent(new Event(changeEvent));
     if (checked) progressActions.logActivity();

@@ -7,7 +7,7 @@ Free, no-login tech interview prep: structured lessons, recognition drills, AI p
 | Area | Routes | Notes |
 |---|---|---|
 | Lessons | `/dsa`, `/system-design`, `/ai-engineering`, `/languages`, `/roadmaps` | Markdown in the repo-root folders. Each section's `README.md` defines the curriculum order (`##` category, `###` subgroup, `- [Title](path)` topics). |
-| Practice | `/patterns`, `/debug`, `/arena`, `/review` | Fully offline. Datasets in `src/data/`. |
+| Practice | `/patterns`, `/debug`, `/arena`, `/review` | Drills run in the browser after the page loads. Opening or reloading a page requires a connection. |
 | AI | `/mock`, `/code-review`, `/stories`, tutor panel on every lesson | Server routes in `src/app/api/ai/*`, prompts in `src/lib/ai/prompts.ts`. |
 | Home base | `/dashboard` | Plan, streak heatmap, due reviews, export/import of progress. |
 
@@ -21,7 +21,21 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Lessons and offline practice work immediately. For shared AI practice, set `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` on the server. Visitors can also supply their own key through AI settings.
+Lessons and drills work without an AI key. For shared AI practice, set `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` on the server. Visitors can also supply their own key through AI settings.
+
+## Run the checks
+
+Use Node.js 24 and install dependencies with `npm ci`. Run the checks against a fresh production build.
+
+```bash
+npx playwright install chromium
+npm run lint
+npm run typecheck
+npm run build
+npm test
+```
+
+Playwright starts the local production server on port 3290. The AI tests use simulated provider responses and require no API key.
 
 ## AI features
 

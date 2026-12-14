@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, CircleCheck, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui";
-import { isCompleted, progressActions, useProgress } from "@/lib/progress";
+import { isCompleted, progressActions, useProgress, useUnsavedProgress } from "@/lib/progress";
 
 interface Props {
   path: string;
@@ -18,6 +18,7 @@ interface Props {
 export default function TopicActions({ path, title, href, previous, next }: Props) {
   const router = useRouter();
   const progress = useProgress();
+  const unsaved = useUnsavedProgress();
   const complete = isCompleted(progress, path);
   const Icon = complete ? CircleCheck : Check;
 
@@ -44,6 +45,7 @@ export default function TopicActions({ path, title, href, previous, next }: Prop
         onClick={() => progressActions.toggleComplete(path, title)}>
         <Icon className="size-4" aria-hidden />{complete ? "Completed" : "Mark as complete"}
       </Button>
+      {unsaved && <span role="alert" className="text-sm text-warn">Progress is only in this tab. Export a backup on the dashboard before leaving.</span>}
       <span role="status">
         {complete && progress.reviews[path] && (
           <Link className="flex items-center gap-1.5 text-sm text-success hover:underline" href="/review">

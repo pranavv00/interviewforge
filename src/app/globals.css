@@ -202,6 +202,13 @@ body {
   margin: 1.5rem 0 0.5rem;
 }
 .prose-forge p { margin: 0 0 1.15rem; }
+.prose-forge .katex {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+.prose-forge p > .katex:only-child { vertical-align: baseline; }
 .prose-forge strong { color: var(--fg); font-weight: 600; }
 .prose-forge em { color: var(--fg); }
 .prose-forge a {

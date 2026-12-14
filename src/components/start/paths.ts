@@ -1,9 +1,14 @@
+export type Activity = "intro" | "twoPointers" | "patterns" | "interviewDate" | "firstMock" | "midMock" | "staffMock"
+  | "review" | "patternReview" | "debug" | "stories" | "dynamo";
+
 type Step = {
   title: string;
   why: string;
   minutes: number;
-  href: string;
-};
+} & (
+  | { href: `/${"dsa" | "system-design" | "ai-engineering"}/${string}`; activity?: never }
+  | { href: string; activity: Activity }
+);
 
 interface Path {
   id: string;
@@ -25,6 +30,7 @@ export const paths: Path[] = [
         why: "Learn what to do after reading a lesson and when to come back.",
         minutes: 1,
         href: "#how-it-works",
+        activity: "intro",
       },
       {
         title: "Get started on an unfamiliar problem",
@@ -61,24 +67,28 @@ export const paths: Path[] = [
         why: "Choose Easy and look for clues that two pointers will work.",
         minutes: 10,
         href: "/patterns?focus=two-pointers",
+        activity: "twoPointers",
       },
       {
         title: "Try your first mock interview",
         why: "Choose Coding and New grad. Talk through a small example before you write code.",
         minutes: 40,
         href: "/mock",
+        activity: "firstMock",
       },
       {
         title: "Set your interview date",
         why: "Use the dashboard to plan your week. You can leave the date blank for now.",
         minutes: 3,
         href: "/dashboard",
+        activity: "interviewDate",
       },
       {
         title: "Come back tomorrow",
         why: "Recall a pattern from memory before opening the notes again.",
         minutes: 5,
         href: "/review",
+        activity: "review",
       },
     ],
   },
@@ -93,6 +103,7 @@ export const paths: Path[] = [
         why: "Choose Medium and note two prompts where your first instinct was wrong.",
         minutes: 10,
         href: "/patterns",
+        activity: "patterns",
       },
       {
         title: "Trace a sliding window",
@@ -135,18 +146,21 @@ export const paths: Path[] = [
         why: "Predict the smallest failing input before checking the faulty lines.",
         minutes: 10,
         href: "/debug",
+        activity: "debug",
       },
       {
         title: "Run a mid-level mock",
         why: "Choose Coding and Mid-level. Use the scorecard to pick one skill to revisit.",
         minutes: 40,
         href: "/mock",
+        activity: "midMock",
       },
       {
         title: "Revisit missed patterns",
         why: "Explain the clue you missed and rule out a competing approach.",
         minutes: 10,
         href: "/review",
+        activity: "patternReview",
       },
     ],
   },
@@ -203,18 +217,21 @@ export const paths: Path[] = [
         why: "Capture a disagreement, the decision you influenced and the outcome you measured.",
         minutes: 20,
         href: "/stories",
+        activity: "stories",
       },
       {
         title: "Lead a staff-level mock",
         why: "Choose System design and Staff. Name the riskiest assumption and quantify it.",
         minutes: 45,
         href: "/mock",
+        activity: "staffMock",
       },
       {
         title: "Critique a production design",
         why: "Choose Advanced and read Dynamo. Argue for one change under a different workload.",
         minutes: 60,
         href: "/reading",
+        activity: "dynamo",
       },
     ],
   },

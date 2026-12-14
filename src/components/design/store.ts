@@ -26,10 +26,11 @@ export interface DesignsFile {
   saveFailed: boolean;
 }
 
-export type SaveResult = { status: "saved"; rev: number; copiedAs: string | null } | { status: "missing" };
+export type SaveResult = { rev: number; copiedAs: string | null };
 export type AddResult = { ok: true; id: string } | { ok: false; message: string };
 
 let cache: DesignsFile | null = null;
+let failedBase: string | null | undefined;
 const listeners = new Set<() => void>();
 const externalListeners = new Set<() => void>();
 
@@ -62,10 +63,18 @@ function emit() {
 function write(next: DesignsFile) {
   let saveFailed = false;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ v: 1, activeId: next.activeId, designs: next.designs }));
+    // Do not replace newer edits from another tab with a stale in-memory file.
+    if (next.saveFailed && localStorage.getItem(KEY) !== failedBase) {
+      saveFailed = true;
+    } else {
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, activeId: next.activeId, designs: next.designs }));
+      failedBase = undefined;
+    }
   } catch {
-    // QuotaExceededError or storage blocked: keep working in memory and say so in the toolbar.
     saveFailed = true;
+    if (!next.saveFailed) {
+      try { failedBase = localStorage.getItem(KEY); } catch { failedBase = undefined; }
+    }
   }
   cache = { ...next, saveFailed };
   emit();
@@ -93,6 +102,7 @@ function latest(): DesignsFile {
 function onStorage(e: StorageEvent) {
   if (e.key !== KEY && e.key !== null) return;
   const prev = cache;
+  if (prev?.saveFailed) return;
   const next = read();
   // The open design is per tab: another tab opening a design must not switch this one.
   if (prev && next.designs.some((d) => d.id === prev.activeId)) next.activeId = prev.activeId;
@@ -128,6 +138,16 @@ function copyName(name: string) {
   return `${name.slice(0, LIMITS.designName - suffix.length)}${suffix}`;
 }
 
+/** Normal read-modify-write operations share one file across tabs. Page exit must flush synchronously. */
+export async function withDesignLock<T>(change: () => T): Promise<T> {
+  try {
+    if (navigator.locks) return await navigator.locks.request(KEY, change);
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === "SecurityError")) throw error;
+  }
+  return change();
+}
+
 export const designActions = {
   get(id: string): Design | undefined {
     return snapshot().designs.find((d) => d.id === id);
@@ -141,7 +161,11 @@ export const designActions = {
   save(design: Design, baseRev: number): SaveResult {
     const s = latest();
     const current = s.designs.find((d) => d.id === design.id);
-    if (!current) return { status: "missing" };
+    if (!current) {
+      const copy = { ...design, id: uid("d"), name: copyName(design.name), rev: 0, updatedAt: Date.now() };
+      write({ ...s, designs: [copy, ...s.designs] });
+      return { rev: copy.rev, copiedAs: copy.name };
+    }
     let designs = s.designs;
     let copiedAs: string | null = null;
     if (current.rev !== baseRev) {
@@ -154,7 +178,7 @@ export const designActions = {
     const rev = current.rev + 1;
     const saved: Design = { ...design, rev, updatedAt: Date.now() };
     write({ ...s, designs: designs.map((d) => (d.id === design.id ? saved : d)) });
-    return { status: "saved", rev, copiedAs };
+    return { rev, copiedAs };
   },
 
   open(id: string) {

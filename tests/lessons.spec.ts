@@ -46,3 +46,17 @@ test("the tutor can read a lesson and refuses missing or out-of-section document
   expect(readLesson("dsa/../README.md")).toBeNull();
   expect(readLesson("dsa/missing.md")).toBeNull();
 });
+
+test("lesson formulas render on small screens and prices stay literal", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/system-design/fundamentals/latency-vs-throughput");
+  const article = page.getByRole("article");
+  const visible = await article.innerText();
+  expect(visible).not.toContain("\\lambda");
+  expect(visible.normalize("NFKC").replace(/\s/g, "")).toContain("L=λ×W");
+  await page.goto("/system-design/core-components/caching");
+  await expect(article.locator("mfrac").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto("/system-design/core-components/database-basics");
+  await expect(article.getByText("balance = $500", { exact: true }).first()).toBeVisible();
+});

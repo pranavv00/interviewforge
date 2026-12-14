@@ -1,3 +1,6 @@
+import type { MockLevel, MockTrack } from "./chat";
+export { MOCK_LEVELS, MOCK_TRACKS, type MockLevel, type MockTrack } from "./chat";
+
 /**
  * System prompts for every AI feature. Shared principles, then one builder per feature.
  * Prompts are built only on the server from validated, length-capped fields;
@@ -49,11 +52,6 @@ ${lesson}
 /* ------------------------------------------------------------------ */
 /* Mock interviews                                                     */
 /* ------------------------------------------------------------------ */
-
-export const MOCK_TRACKS = ["dsa", "system-design", "behavioral", "ai-assisted"] as const;
-export type MockTrack = (typeof MOCK_TRACKS)[number];
-export const MOCK_LEVELS = ["new-grad", "mid", "senior", "staff"] as const;
-export type MockLevel = (typeof MOCK_LEVELS)[number];
 
 const LEVEL_TEXT: Record<MockLevel, string> = {
   "new-grad": "new grad / entry level (L3 / E3)",
