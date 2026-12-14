@@ -65,6 +65,10 @@ test("missing an established pattern brings its next review forward", async ({ p
     await page.getByRole("button", { name: /Next problem/ }).click();
   }
   await expect(page.getByRole("status").getByText("Incorrect", { exact: false })).toBeVisible();
+  await page.goto("/start");
+  const review = page.getByRole("link", { name: /Come back tomorrow/ });
+  await expect(page.getByRole("link", { name: /Try the pattern trainer/ })).toContainText("Completed");
+  await expect(review).not.toContainText("Completed");
   await page.clock.setFixedTime(new Date(2026, 1, 11, 12));
   await page.goto("/review");
   const title = page.getByRole("heading", { name: "Two Pointers", exact: true });

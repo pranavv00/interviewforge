@@ -59,7 +59,7 @@ test("the dashboard credits finishing a roadmap today and respects undo", async 
   await page.goto("/roadmaps/backend-engineer");
   await expect(page.getByText("Complete", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^Step 1\./ }).click();
-  await page.getByRole("checkbox", { name: /Mark step done\. Step 1,/ }).uncheck();
+  await page.getByRole("checkbox", { name: /Step 1,/ }).uncheck();
   await page.goto("/dashboard");
   await expect(lesson).not.toBeChecked();
 });

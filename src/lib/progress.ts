@@ -113,7 +113,8 @@ export function validBackup(value: unknown): value is ProgressState {
     record(activity) && Object.entries(activity).every(([key, n]) => date(key) && count(n)) &&
     record(patternStats) && Object.values(patternStats).every(s => record(s) && count(s.right) && count(s.total) && s.right <= s.total) &&
     record(reviews) && Object.entries(reviews).every(([id, r]) => record(r) && r.id === id && typeof r.title === "string" &&
-      date(r.due) && count(r.interval) && count(r.reps) && count(r.lapses) && typeof r.ease === "number" && Number.isFinite(r.ease)) &&
+      date(r.due) && (r.lastReviewed === undefined || date(r.lastReviewed)) &&
+      count(r.interval) && count(r.reps) && count(r.lapses) && typeof r.ease === "number" && Number.isFinite(r.ease)) &&
     Array.isArray(recent) && recent.every(r => record(r) && typeof r.title === "string" && typeof r.path === "string" &&
       count(r.at) && typeof r.href === "string" && /^\/[a-z0-9]/i.test(r.href) && !r.href.includes("\\"));
 }
@@ -382,7 +383,7 @@ export const progressActions = {
       const due = addDays(localDateKey(), 1);
       if (existing && existing.due <= due) return next;
       const card = existing
-        ? schedule(existing, "again")
+        ? { ...schedule(existing, "again"), lastReviewed: existing.lastReviewed }
         : { id, title: patternName, interval: 1, ease: 2.5, due, reps: 0, lapses: 0 };
       return { ...next, reviews: { ...next.reviews, [id]: card } };
     });
