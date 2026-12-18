@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { MOCK, TUTOR } from "./chat";
 
 export type Msg = { role: "user" | "assistant"; content: string; note?: "refusal" | "max_tokens" };
 
@@ -173,8 +174,12 @@ export async function readReply(body: ReadableStream<Uint8Array>, onText: (text:
  * Streaming chat against one of our /api/ai/* text-stream endpoints.
  * `extra` is merged into every request body (e.g. { topicPath } or { track, level }).
  */
-export function useStreamingChat(endpoint: string, extra: Record<string, unknown>) {
+export function useStreamingChat(endpoint: "/api/ai/mock" | "/api/ai/tutor", extra: Record<string, unknown>) {
   const [messages, setMessages] = useState<Msg[]>([]);
+  const limits = endpoint === "/api/ai/mock" ? MOCK : TUTOR;
+  const remainingTurns = Math.max(0, Math.floor((limits.maxTurns - messages.length) / 2));
+  const usedChars = messages.reduce((sum, m) => sum + Math.min(m.content.trim().length, limits.maxChars), 0);
+  const maxChars = remainingTurns ? Math.max(0, Math.min(limits.maxChars, limits.maxTotal - usedChars)) : 0;
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<AIError | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -188,7 +193,7 @@ export function useStreamingChat(endpoint: string, extra: Record<string, unknown
   const send = useCallback(
     async (text: string, history?: Msg[]) => {
       const content = text.trim();
-      if (!content || streaming) return;
+      if (!content || streaming || (!history && content.length > maxChars)) return false;
       const base = history ?? messages;
       const turns: Msg[] = [...base, { role: "user", content }];
       setMessages([...turns, { role: "assistant", content: "" }]);
@@ -198,27 +203,28 @@ export function useStreamingChat(endpoint: string, extra: Record<string, unknown
       abortRef.current = ctrl;
       const id = ++reqId.current;
       const current = () => id === reqId.current;
+      let hasReply = false;
       try {
         // Keep visible notes out of the next prompt. Skip a pair if there
         // was no assistant text, preserving the alternating transcript.
         const promptTurns = turns.filter((m, i) => m.content.trim() && !(
           m.role === "user" && turns[i + 1]?.note && !turns[i + 1].content.trim()
-        )).map(({ role, content }) => ({ role, content }));
+        )).map(({ role, content }) => ({ role, content: content.trim().slice(0, limits.maxChars) }));
         const res = await requestAI(endpoint, { ...extraRef.current, turns: promptTurns }, ctrl.signal);
         if (!res.body) throw await readError(res);
         const reply = await readReply(res.body, content => {
+          hasReply = !!content;
           if (current()) setMessages([...turns, { role: "assistant", content }]);
         });
         if (current()) setMessages([...turns, reply]);
+        return true;
       } catch (e) {
-        if (!current()) return;
-        if (ctrl.signal.aborted) {
-          // Keep a partial reply; with no reply at all, roll back the user turn too so roles keep alternating.
-          setMessages((m) => (m[m.length - 1]?.content ? m : base));
-        } else {
+        if (!current() || (ctrl.signal.aborted && hasReply)) return true;
+        if (!ctrl.signal.aborted) {
           setError(e instanceof AIError ? e : new AIError("network", "Network error. Check your connection."));
-          setMessages(base); // roll back the failed turn
         }
+        setMessages(base);
+        return false;
       } finally {
         if (current()) {
           setStreaming(false);
@@ -226,7 +232,7 @@ export function useStreamingChat(endpoint: string, extra: Record<string, unknown
         }
       }
     },
-    [endpoint, messages, streaming],
+    [endpoint, limits.maxChars, maxChars, messages, streaming],
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);
@@ -239,5 +245,5 @@ export function useStreamingChat(endpoint: string, extra: Record<string, unknown
     setError(null);
   }, []);
 
-  return { messages, setMessages, send, stop, reset, streaming, error };
+  return { messages, send, stop, reset, streaming, error, maxChars, remainingTurns };
 }

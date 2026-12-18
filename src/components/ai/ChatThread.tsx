@@ -80,6 +80,8 @@ export function MessageList({
 
 export function Composer({
   onSend,
+  maxChars,
+  remainingTurns,
   onStop,
   streaming,
   disabled,
@@ -88,7 +90,9 @@ export function Composer({
   autoFocus,
   onMicStart,
 }: {
-  onSend: (text: string) => void;
+  onSend: (text: string) => Promise<boolean>;
+  maxChars: number;
+  remainingTurns: number;
   onStop?: () => void;
   streaming: boolean;
   disabled?: boolean;
@@ -119,10 +123,14 @@ export function Composer({
     edit(previous + (previous && !/\s$/.test(previous) ? " " : "") + phrase);
   }
 
-  function sendDraft() {
-    if (!draft.current.trim()) return;
-    onSend(draft.current);
+  const tooLong = value.trim().length > maxChars;
+  async function sendDraft() {
+    const submitted = draft.current;
+    if (!submitted.trim() || submitted.trim().length > maxChars) return;
     edit("");
+    if (!await onSend(submitted)) {
+      edit(draft.current ? submitted + "\n" + draft.current : submitted);
+    }
   }
 
   useEffect(() => () => {
@@ -247,6 +255,12 @@ export function Composer({
         aria-label={placeholder}
         className="block max-h-60 w-full resize-none bg-transparent px-3.5 pt-3 text-[14.5px] leading-relaxed text-fg placeholder:text-fg-subtle disabled:opacity-60"
       />
+      {!streaming && maxChars > 0 && (
+        <p role="status" className={cn("px-3 py-1 text-xs", tooLong ? "text-danger" : "text-fg-subtle")}>
+          {tooLong ? `Shorten your answer by ${value.trim().length - maxChars} characters.` :
+            `${maxChars - value.trim().length} characters remaining · ${remainingTurns} messages left`}
+        </p>
+      )}
       {interim && <p className="truncate px-3.5 pt-1 text-[13px] text-fg-muted">{interim}</p>}
       {micError && <p role="alert" className="px-3.5 py-1 text-xs text-fg-muted">{micError}</p>}
       <div className="flex items-center gap-2 px-2.5 pb-2.5 pt-1">
@@ -269,7 +283,7 @@ export function Composer({
           <button
             type="button"
             onClick={submit}
-            disabled={(!value.trim() && !interim.trim()) || disabled || streaming || finalizing}
+            disabled={tooLong || (!value.trim() && !interim.trim()) || disabled || streaming || finalizing}
             aria-label="Send"
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-fg text-bg transition-opacity disabled:opacity-30"
           >

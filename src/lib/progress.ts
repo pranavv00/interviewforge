@@ -58,6 +58,7 @@ export interface ProgressState {
   /** YYYY-MM-DD -> count of meaningful actions (completions, reviews, drills) */
   activity: Record<string, number>;
   lastActiveDate: string | null;
+  lastDebugDate?: string;
   currentStreak: number;
   maxStreak: number;
   reviews: Record<string, ReviewCard>;
@@ -72,6 +73,7 @@ const EMPTY: ProgressState = {
   completed: {},
   activity: {},
   lastActiveDate: null,
+  lastDebugDate: undefined,
   currentStreak: 0,
   maxStreak: 0,
   reviews: {},
@@ -102,6 +104,7 @@ export function validBackup(value: unknown): value is ProgressState {
   const { completed, activity, reviews, patternStats, plan, recent } = value;
   return count(value.currentStreak) && count(value.maxStreak) &&
     (value.lastActiveDate === null || date(value.lastActiveDate)) &&
+    (value.lastDebugDate === undefined || date(value.lastDebugDate)) &&
     record(plan) && (plan.role === undefined || typeof plan.role === "string") &&
     (plan.hoursPerWeek === undefined || (typeof plan.hoursPerWeek === "number" && Number.isFinite(plan.hoursPerWeek))) &&
     (plan.interviewDate === undefined || date(plan.interviewDate)) &&
@@ -110,7 +113,8 @@ export function validBackup(value: unknown): value is ProgressState {
     record(activity) && Object.entries(activity).every(([key, n]) => date(key) && count(n)) &&
     record(patternStats) && Object.values(patternStats).every(s => record(s) && count(s.right) && count(s.total) && s.right <= s.total) &&
     record(reviews) && Object.entries(reviews).every(([id, r]) => record(r) && r.id === id && typeof r.title === "string" &&
-      date(r.due) && count(r.interval) && count(r.reps) && count(r.lapses) && typeof r.ease === "number" && Number.isFinite(r.ease)) &&
+      date(r.due) && (r.lastReviewed === undefined || date(r.lastReviewed)) &&
+      count(r.interval) && count(r.reps) && count(r.lapses) && typeof r.ease === "number" && Number.isFinite(r.ease)) &&
     Array.isArray(recent) && recent.every(r => record(r) && typeof r.title === "string" && typeof r.path === "string" &&
       count(r.at) && typeof r.href === "string" && /^\/[a-z0-9]/i.test(r.href) && !r.href.includes("\\"));
 }
@@ -130,6 +134,7 @@ function readProgress(value: unknown): ProgressState {
 
 let state: ProgressState = EMPTY;
 let stored: string | null | undefined;
+let unsaved = false;
 const listeners = new Set<() => void>();
 
 function addDays(dateKey: string, days: number) {
@@ -175,33 +180,43 @@ function load() {
     if (raw === stored) return;
     const firstLoad = stored === undefined;
     stored = raw;
+    unsaved = false;
     if (raw !== null) {
       state = readProgress(JSON.parse(raw));
       return;
     }
     const migrated = firstLoad && migrateLegacy();
     state = migrated ? readProgress(migrated) : EMPTY;
-    if (migrated) persist();
+    if (migrated) unsaved = !persist(state);
   } catch (error) {
     if (error instanceof SyntaxError) state = EMPTY;
   }
 }
 
-function persist() {
+function persist(next: ProgressState) {
   try {
-    const raw = JSON.stringify(state);
+    const raw = JSON.stringify(next);
     localStorage.setItem(KEY, raw);
     stored = raw;
+    return true;
   } catch {
-    /* storage full or blocked: keep in memory */
+    return false;
   }
 }
 
 function set(updater: (s: ProgressState) => ProgressState) {
   load();
   state = updater(state);
-  persist();
-  listeners.forEach((l) => l());
+  unsaved = !persist(state);
+  listeners.forEach(listener => listener());
+}
+
+function replaceProgress(next: ProgressState) {
+  if (!persist(next)) return false;
+  state = next;
+  unsaved = false;
+  listeners.forEach(listener => listener());
+  return true;
 }
 
 function onStorage(event: StorageEvent) {
@@ -234,6 +249,10 @@ function getServerSnapshot() {
 /** Subscribe to the full progress state. Returns EMPTY during SSR / first paint. */
 export function useProgress(): ProgressState {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+export function useUnsavedProgress() {
+  return useSyncExternalStore(subscribe, () => unsaved, () => false);
 }
 
 /** True once the client store has hydrated (use to avoid flashing empty states). */
@@ -354,22 +373,24 @@ export const progressActions = {
   recordPatternAttempt(patternId: string, patternName: string, correct: boolean) {
     set((s) => {
       const prev = s.patternStats[patternId] ?? { right: 0, total: 0 };
-      let next = bumpActivity({
+      const next = bumpActivity({
         ...s,
         patternStats: { ...s.patternStats, [patternId]: { right: prev.right + (correct ? 1 : 0), total: prev.total + 1 } },
       });
-      const cardId = `pattern:${patternId}`;
-      if (!correct && !next.reviews[cardId]) {
-        next = {
-          ...next,
-          reviews: {
-            ...next.reviews,
-            [cardId]: { id: cardId, title: patternName, interval: 1, ease: 2.5, due: addDays(localDateKey(), 1), reps: 0, lapses: 0 },
-          },
-        };
-      }
-      return next;
+      if (correct) return next;
+      const id = `pattern:${patternId}`;
+      const existing = next.reviews[id];
+      const due = addDays(localDateKey(), 1);
+      if (existing && existing.due <= due) return next;
+      const card = existing
+        ? { ...schedule(existing, "again"), lastReviewed: existing.lastReviewed }
+        : { id, title: patternName, interval: 1, ease: 2.5, due, reps: 0, lapses: 0 };
+      return { ...next, reviews: { ...next.reviews, [id]: card } };
     });
+  },
+
+  logDebug() {
+    set(s => ({ ...bumpActivity(s), lastDebugDate: localDateKey() }));
   },
 
   /** Count a practice action (arena round, mock interview, drill) toward streak + heatmap. */
@@ -396,10 +417,10 @@ export const progressActions = {
   },
 
   restore(backup: ProgressState) {
-    set(() => backup);
+    return replaceProgress(backup);
   },
 
   reset() {
-    set(() => EMPTY);
+    return replaceProgress(EMPTY);
   },
 };

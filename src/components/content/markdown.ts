@@ -4,29 +4,11 @@ import { visit } from "unist-util-visit";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import { slugifyHeading } from "@/lib/utils";
 import { cleanHeading } from "./headings";
 
 export type Heading = { title: string; id: string; depth: 2 | 3 };
-
-// The notes use inline TeX for Big O and short expressions. Format just this
-// notation in prose, leaving fenced examples, inline code and prices alone.
-const symbols: Record<string, string> = {
-  log: "log", times: "×", cdot: "·", alpha: "α", le: "≤", ge: "≥", approx: "≈",
-  rightarrow: "→", pmod: "mod", sim: "∼", wedge: "∧",
-};
-
-function notation(text: string) {
-  return text.replace(/\$([^\s$](?:[^$\n]*[^\s$])?)\$(?![\d$])/g, (raw, expression: string) => {
-    const value = expression
-      .replace(/\\text\{([^{}]+)\}/g, "$1")
-      .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)")
-      .replace(/\\([a-z]+)/gi, (command, name: string) => symbols[name] ?? command)
-      .replace(/\^\{th\}/g, "ᵗʰ")
-      .replace(/\^2\b/g, "²").replace(/\^3\b/g, "³").replace(/\^n\b/g, "ⁿ");
-    return value.includes("\\") ? raw : value;
-  });
-}
 
 // Both the outline and react-markdown run the same transform. Fenced code, repeated
 // headings and inline formatting must produce identical anchors in both places.
@@ -47,10 +29,6 @@ function prepare(tree: Root, pageTitle?: string) {
   tree.children = tree.children.filter((item, i, items) => {
     const next = items[i + 1];
     return !(item.type === "thematicBreak" && next?.type === "heading" && next.depth === 2);
-  });
-
-  visit(tree, "text", (node) => {
-    if (node.value.includes("$")) node.value = notation(node.value);
   });
 
   visit(tree, "heading", (node) => {
@@ -86,7 +64,7 @@ export function readerMarkdown(options: { pageTitle?: string }) {
   return (tree: Root) => { prepare(tree, options.pageTitle); };
 }
 
-const parser = unified().use(remarkParse).use(remarkGfm);
+const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath);
 
 export function getHeadings(markdown: string, pageTitle?: string) {
   return prepare(parser.parse(markdown), pageTitle);

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/prism";
 import { ArrowUpRight, Info, Lightbulb, Link2, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -51,7 +53,10 @@ const alerts = {
 export default function MarkdownRenderer({ content, path, pageTitle }: { content: string; path?: string; pageTitle?: string }) {
   return (
     <div className="prose-forge min-w-0 [overflow-wrap:anywhere] [&>h2:first-child]:border-0 [&>h2:first-child]:pt-0">
-      <ReactMarkdown remarkPlugins={[remarkGfm, [readerMarkdown, { pageTitle }]]} components={{
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath, [readerMarkdown, { pageTitle }]]}
+        rehypePlugins={[[rehypeKatex, { output: "mathml" }]]}
+        components={{
         h2: ({ id, children }) => <Heading tag="h2" id={id}>{children}</Heading>,
         h3: ({ id, children }) => <Heading tag="h3" id={id}>{children}</Heading>,
         pre({ node }) {

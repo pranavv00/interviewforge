@@ -284,6 +284,7 @@ export function validateCritique(raw: unknown, nodeIds: Set<string>): CritiqueCh
 export function sanitizeDesign(raw: unknown, opts: { keepCritique?: boolean } = {}): Design | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
+  if (!Array.isArray(r.nodes) || !Array.isArray(r.edges)) return null;
   const id = idOf(r.id) ?? uid("d");
   const doc = sanitizeDoc(r.nodes, r.edges);
   const sim = r.sim && typeof r.sim === "object" ? (r.sim as Record<string, unknown>) : {};
@@ -337,6 +338,7 @@ export function createDesign(problemId: string | null, name?: string): Design {
 /** First-run example: a small URL shortener that holds at 1x and breaks somewhere interesting. */
 export function exampleDesign(): Design {
   const d = createDesign("url-shortener", "Example: URL shortener");
+  d.id = "starter-url-shortener";
   const at = (kind: NodeKind, x: number, y: number, name: string, extra: Partial<DesignNode> = {}) => ({ ...makeNode(kind, x, y, name), ...extra });
   const client = at("client", 0, 160, "Browsers + apps");
   const cdn = at("cdn", 256, 160, "CDN", { note: "Caches 301s for popular links", hitRatio: 0.5 });

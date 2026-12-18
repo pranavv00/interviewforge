@@ -10,6 +10,7 @@ Features that other prep tools charge for are free here: AI mock interviews, cod
 
 - [What's inside](#whats-inside)
 - [Quick start](#quick-start)
+- [Run the checks](#run-the-checks)
 - [Configuration](#configuration)
 - [Deploying to Vercel](#deploying-to-vercel)
 - [Project structure](#project-structure)
@@ -57,6 +58,8 @@ Each lesson is tagged `beginner`, `intermediate` or `advanced`.
 | Design canvas | `/design` | Drag-and-drop system design with a traffic simulator that shows what breaks first |
 | Arena | `/arena` | Timed rapid-fire quiz, 150 questions |
 
+Drills run in the browser after the page loads. Opening or reloading a page requires a connection.
+
 ### AI practice partners (free, rate-limited)
 
 | Feature | Where | What it does |
@@ -85,6 +88,20 @@ npm run dev                    # http://localhost:3000
 ```
 
 Lessons and all offline practice work with no configuration. Without an API key, AI panels explain that AI isn't switched on. Visitors can still use their own Anthropic key via **AI settings**.
+
+## Run the checks
+
+Use Node.js 24 and install dependencies with `npm ci`. Run the checks against a fresh production build.
+
+```bash
+npx playwright install chromium
+npm run lint
+npm run typecheck
+npm run build
+npm test
+```
+
+Playwright starts the local production server on port 3290. The AI tests use simulated provider responses and require no API key.
 
 ## Configuration
 

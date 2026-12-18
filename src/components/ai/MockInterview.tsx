@@ -11,13 +11,12 @@ import { AIError, postJSON, useAIStatus, useStreamingChat } from "@/lib/ai/clien
 import { progressActions } from "@/lib/progress";
 import { Badge, Button, Card, Eyebrow, Kbd } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { useLocalJSON, useMounted } from "@/lib/use-local";
+import { useMockHistory, VERDICT } from "./mockHistory";
+import { isMockCommand, MOCK, type MockLevel as Level, type MockTrack as Track } from "@/lib/ai/chat";
+import { useMounted } from "@/lib/use-local";
 import { AIErrorNote, AIUnavailable, Thinking } from "./AINotice";
 import { Composer, MessageList, speechRecognizer } from "./ChatThread";
 import ChatMarkdown from "./ChatMarkdown";
-
-type Track = "dsa" | "system-design" | "behavioral" | "ai-assisted";
-type Level = "new-grad" | "mid" | "senior" | "staff";
 
 const TRACKS: { id: Track; title: string; icon: LucideIcon; minutes: number; blurb: string; scored: string[]; focusIdeas: string[] }[] = [
   {
@@ -53,9 +52,8 @@ const LEVELS: { id: Level; label: string }[] = [
   { id: "staff", label: "Staff" },
 ];
 
-type Verdict = "strong_no_hire" | "no_hire" | "lean_no_hire" | "lean_hire" | "hire" | "strong_hire";
 interface Scorecard {
-  verdict: Verdict;
+  verdict: keyof typeof VERDICT;
   insufficientEvidence: boolean;
   summary: string;
   dimensions: { name: string; score: number; evidence: string; improve: string }[];
@@ -64,20 +62,6 @@ interface Scorecard {
   strongAnswer: string;
   nextSteps: { label: string; href: string }[];
 }
-
-const VERDICT: Record<Verdict, { label: string; tone: "success" | "danger" | "neutral" | "accent" }> = {
-  strong_no_hire: { label: "Strong no hire", tone: "danger" },
-  no_hire: { label: "No hire", tone: "danger" },
-  lean_no_hire: { label: "Lean no hire", tone: "neutral" },
-  lean_hire: { label: "Lean hire", tone: "accent" },
-  hire: { label: "Hire", tone: "success" },
-  strong_hire: { label: "Strong hire", tone: "success" },
-};
-
-const HISTORY_KEY = "forge-mock-history";
-type HistoryItem = { at: number; track: Track; level: Level; verdict: Verdict; avg: number };
-
-const EMPTY_HISTORY: HistoryItem[] = [];
 
 /** Elapsed seconds since `start`, ticking while `running`. */
 function useElapsed(start: number | null, running: boolean) {
@@ -156,7 +140,7 @@ function InterviewSession({ params }: { params: URLSearchParams }) {
   const wasStreaming = useRef(false);
   const [card, setCard] = useState<Scorecard | null>(null);
   const [scoreError, setScoreError] = useState<AIError | null>(null);
-  const [history, setHistory] = useLocalJSON<HistoryItem[]>(HISTORY_KEY, EMPTY_HISTORY);
+  const [history, setHistory] = useMockHistory();
   const [startedAt, setStartedAt] = useState<number | null>(null);
 
   const t = TRACKS.find((x) => x.id === track)!;
@@ -209,7 +193,7 @@ function InterviewSession({ params }: { params: URLSearchParams }) {
 
   // Real answers only: skip the hidden opener and slash commands like /hint.
   const candidateTurns = useMemo(
-    () => chat.messages.filter((m, i) => m.role === "user" && i > 0 && !m.content.trim().startsWith("/")).length,
+    () => chat.messages.filter((m, i) => m.role === "user" && i > 0 && !isMockCommand(m.content.trim())).length,
     [chat.messages],
   );
 
@@ -218,7 +202,8 @@ function InterviewSession({ params }: { params: URLSearchParams }) {
     setPhase("scoring");
     setScoreError(null);
     try {
-      const turns = chat.messages.filter((m) => !m.note && m.content.trim());
+      const turns = chat.messages.filter(m => !m.note && m.content.trim())
+        .map(({ role, content }) => ({ role, content: content.trim().slice(0, MOCK.maxChars) }));
       const result = await postJSON<Scorecard>("/api/ai/scorecard", { track, level, turns });
       setCard(result);
       setPhase("done");
@@ -355,7 +340,7 @@ function InterviewSession({ params }: { params: URLSearchParams }) {
           <span className={cn("ml-auto inline-flex items-center gap-1.5 font-mono text-[13px] tabular-nums", over ? "text-warn" : "text-fg-muted")} aria-label="Elapsed time">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />{fmt(elapsed)}<span className="text-fg-subtle">/{t.minutes}:00</span>
           </span>
-          <Button size="sm" variant="ghost" onClick={() => chat.send("/hint")} disabled={!chat.messages.length || chat.streaming || phase === "scoring"}>
+          <Button size="sm" variant="ghost" onClick={() => chat.send("/hint")} disabled={!chat.messages.length || chat.streaming || chat.maxChars < "/hint".length || phase === "scoring"}>
             <Lightbulb className="h-3.5 w-3.5" /> Hint
           </Button>
           <Button size="sm" variant="secondary" onClick={finish} disabled={chat.streaming || phase === "scoring" || candidateTurns < 1}>
@@ -377,12 +362,18 @@ function InterviewSession({ params }: { params: URLSearchParams }) {
             <div className="space-y-2">
               {reader}
               {readError && <p role="status" className="text-xs text-fg-muted">Your browser couldn’t read this reply aloud. The transcript is still available.</p>}
+              {!chat.maxChars && !chat.streaming && (
+                <p role="status">Interview limit reached. {candidateTurns ? "Choose End & score to review your answers." :
+                  <Button onClick={begin}>Restart interview</Button>}</p>
+              )}
               <Composer
+                maxChars={chat.maxChars}
+                remainingTurns={chat.remainingTurns}
                 onSend={(text) => chat.send(text)}
                 onMicStart={() => { if (canRead && aloud) window.speechSynthesis.cancel(); }}
                 onStop={() => { interrupted.current = true; chat.stop(); }}
                 streaming={chat.streaming}
-                disabled={!chat.messages.length}
+                disabled={!chat.messages.length || !chat.maxChars}
                 placeholder={track === "ai-assisted" ? "Answer the interviewer, or start with @ai to ask the assistant…" : "Think out loud. Type your answer or code…"}
                 hint={<>Enter to send · <Kbd>/hint</Kbd> for a nudge</>}
                 autoFocus

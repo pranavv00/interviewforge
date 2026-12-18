@@ -1,3 +1,4 @@
+import { CHAT_BODY_BYTES, TUTOR } from "@/lib/ai/chat";
 import { readLesson } from "@/lib/ai/lessons";
 import { readJSON, guard, jsonError, parseTurns, streamText, toErrorResponse, str } from "@/lib/ai/server";
 import { tutorSystem } from "@/lib/ai/prompts";
@@ -9,10 +10,10 @@ export async function POST(req: Request) {
   const ctx = await guard(req, { kind: "interactive" });
   if (ctx instanceof Response) return ctx;
   try {
-    const body = await readJSON(req);
+    const body = await readJSON(req, CHAT_BODY_BYTES);
     if (!body) return jsonError(413, "too_large", "That request is too large.");
     const topicPath = str(body.topicPath, 301);
-    const turns = parseTurns(body.turns, { maxTurns: 30, maxChars: 4000 });
+    const turns = parseTurns(body.turns, TUTOR);
     if (!turns) return jsonError(400, "bad_request", "Invalid conversation.");
     const lesson = topicPath.length <= 300 && readLesson(topicPath);
     if (!lesson) return jsonError(404, "not_found", "Lesson not found.");

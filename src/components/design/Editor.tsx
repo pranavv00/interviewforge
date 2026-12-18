@@ -31,7 +31,7 @@ import CritiquePanel from "./CritiquePanel";
 import { EdgeForm, IconBtn, NodeForm } from "./forms";
 import { DesignsDialog, NewDesignDialog, ShortcutsDialog } from "./dialogs";
 import { copyOutline, exportJSON, exportPNG, importJSON } from "./exporters";
-import { designActions, subscribeExternal } from "./store";
+import { designActions, subscribeExternal, withDesignLock } from "./store";
 import { historyReducer, initHistory } from "./history";
 import {
   GRID,
@@ -160,7 +160,6 @@ export default function Editor({ initial, designs, saveFailed }: { initial: Desi
     const key = contentKey(d);
     if (key === savedKey.current) return;
     const r = designActions.save(d, savedRev.current);
-    if (r.status !== "saved") return;
     savedRev.current = r.rev;
     savedKey.current = key;
     if (r.copiedAs) say(`Another tab also changed this design. Its version is kept as “${r.copiedAs}”.`, 6_000);
@@ -173,27 +172,30 @@ export default function Editor({ initial, designs, saveFailed }: { initial: Desi
       return;
     }
     pendingSave.current = d;
-    const t = setTimeout(() => saveNow(d), 400);
+    const t = setTimeout(() => {
+      void withDesignLock(() => {
+        if (pendingSave.current === d) saveNow(d);
+      });
+    }, 400);
     return () => clearTimeout(t);
   }, [base, meta, doc]);
-  useEffect(
-    () => () => {
-      const d = pendingSave.current;
-      if (d && contentKey(d) !== savedKey.current) designActions.save(d, savedRev.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    const flush = () => {
+      if (pendingSave.current) saveNow(pendingSave.current);
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
 
-  // Another tab saved. If this is the open design: reload when we have nothing unsaved;
-  // otherwise save now, which keeps their version as a separate copy instead of overwriting it.
+  // Keep a pending edit until its save can compare revisions under the lock.
   const onExternalChange = useEffectEvent(() => {
     const remote = designActions.get(base.id);
     if (!remote || remote.rev === savedRev.current) return;
     const current: Design = { ...base, ...meta, nodes: doc.nodes, edges: doc.edges };
-    if (contentKey(current) !== savedKey.current) {
-      saveNow(current);
-      return;
-    }
+    if (contentKey(current) !== savedKey.current) return;
     dispatch({ type: "reset", doc: { nodes: remote.nodes, edges: remote.edges } });
     setMeta(metaOf(remote));
     setEpoch((n) => n + 1);
@@ -635,6 +637,11 @@ export default function Editor({ initial, designs, saveFailed }: { initial: Desi
 
   return (
     <div ref={rootRef} className="flex flex-col lg:h-[calc(100dvh-3.5rem)]">
+      {saveFailed && (
+        <p role="alert" className="bg-danger-soft px-4 py-2 text-sm text-danger">
+          Not saved to this browser. Export your design as JSON before leaving.
+        </p>
+      )}
       {/* Toolbar */}
       <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 border-b border-line bg-bg px-3 py-2 sm:px-4">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -651,9 +658,7 @@ export default function Editor({ initial, designs, saveFailed }: { initial: Desi
           />
           <IconBtn label="Your designs" onClick={() => setDialog("designs")}><FolderOpen className="h-4 w-4" /></IconBtn>
           <IconBtn label="New design" onClick={() => setDialog("new")}><FilePlus2 className="h-4 w-4" /></IconBtn>
-          <span className={cn("hidden font-mono text-[11px] md:inline", saveFailed ? "text-danger" : "text-fg-subtle")} role="status">
-            {saveFailed ? "Not saved: browser storage is full" : "Saved locally"}
-          </span>
+          {!saveFailed && <span className="hidden font-mono text-[11px] text-fg-subtle md:inline">Local autosave</span>}
         </div>
 
         <div className="flex flex-wrap items-center gap-1">
@@ -854,8 +859,8 @@ export default function Editor({ initial, designs, saveFailed }: { initial: Desi
       <NewDesignDialog
         open={dialog === "new"}
         onClose={() => setDialog(null)}
-        onCreate={(problemId) => {
-          const r = designActions.create(problemId);
+        onCreate={async (problemId) => {
+          const r = await withDesignLock(() => designActions.create(problemId));
           if (r.ok) {
             setDialog(null);
           } else {
@@ -875,10 +880,18 @@ export default function Editor({ initial, designs, saveFailed }: { initial: Desi
         activeId={base.id}
         onOpen={(id) => {
           setDialog(null);
-          if (id !== base.id) designActions.open(id);
+          if (id !== base.id) void withDesignLock(() => designActions.open(id));
         }}
-        onRename={(id, name) => (id === base.id ? setMeta((m) => ({ ...m, name })) : designActions.rename(id, name))}
-        onDelete={(id) => designActions.remove(id)}
+        onRename={(id, name) => {
+          if (id === base.id) setMeta((m) => ({ ...m, name }));
+          else void withDesignLock(() => designActions.rename(id, name));
+        }}
+        onDelete={(id) => {
+          void withDesignLock(() => {
+            if (id === base.id) pendingSave.current = null;
+            designActions.remove(id);
+          });
+        }}
         onNew={() => {
           setImportError(null);
           setDialog("new");
@@ -889,7 +902,7 @@ export default function Editor({ initial, designs, saveFailed }: { initial: Desi
             setImportError("That file isn't a design export from this site.");
             return;
           }
-          const r = designActions.add(d);
+          const r = await withDesignLock(() => designActions.add(d));
           if (!r.ok) {
             setImportError(r.message);
             return;

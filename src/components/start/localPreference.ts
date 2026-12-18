@@ -43,3 +43,14 @@ export function localPreference(key: string) {
 
   return { useValue, write };
 }
+
+export const readingMarks = localPreference("forge-reading-done");
+
+export function parseReadingMarks(raw: string) {
+  try {
+    const saved: unknown = JSON.parse(raw || "[]");
+    return new Set<string>(Array.isArray(saved) ? saved.filter(id => typeof id === "string") : []);
+  } catch {
+    return new Set<string>();
+  }
+}

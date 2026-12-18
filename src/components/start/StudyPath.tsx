@@ -3,17 +3,38 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
+import { useMockHistory } from "@/components/ai/mockHistory";
+import { useStoryBank } from "@/components/ai/storyBank";
 import { isCompleted, useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
-import { localPreference } from "./localPreference";
-import { paths } from "./paths";
+import { localPreference, parseReadingMarks, readingMarks } from "./localPreference";
+import { type Activity, paths } from "./paths";
 
 const level = localPreference("forge-level");
+const intro = localPreference("forge-intro-seen");
 
 export default function StudyPath({ children }: { children: ReactNode }) {
   const { value, temporary } = level.useValue();
   const selected = paths.find((path) => path.id === value) ?? paths[0];
   const progress = useProgress();
+  const [mocks] = useMockHistory();
+  const [stories] = useStoryBank();
+  const readings = parseReadingMarks(readingMarks.useValue().value);
+  const reviews = Object.values(progress.reviews);
+  const completedActivities: Record<Activity, boolean> = {
+    intro: intro.useValue().value === "yes",
+    twoPointers: progress.patternStats["two-pointers"]?.total > 0,
+    patterns: Object.values(progress.patternStats).some(stats => stats.total > 0),
+    interviewDate: !!progress.plan.interviewDate,
+    firstMock: mocks.length > 0,
+    midMock: mocks.some(session => session.track === "dsa" && session.level === "mid"),
+    staffMock: mocks.some(session => session.track === "system-design" && session.level === "staff"),
+    review: reviews.some(card => card.lastReviewed),
+    patternReview: reviews.some(card => card.id.startsWith("pattern:") && card.lastReviewed),
+    debug: !!progress.lastDebugDate,
+    stories: stories.length > 0,
+    dynamo: readings.has("dynamo"),
+  };
 
   return (
     <>
@@ -53,11 +74,14 @@ export default function StudyPath({ children }: { children: ReactNode }) {
           </div>
           <ol className="divide-y divide-line border-y border-line">
             {selected.steps.map((step, index) => {
-              const completed = isCompleted(progress, step.href.slice(1) + ".md");
+              const completed = step.activity
+                ? completedActivities[step.activity]
+                : isCompleted(progress, step.href.slice(1) + ".md");
               return (
                 <li key={step.href}>
                   <Link
                     href={step.href}
+                    onNavigate={step.activity === "intro" ? () => intro.write("yes") : undefined}
                     className="group grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-2 gap-y-1 py-4 sm:grid-cols-[2rem_1fr_auto_auto] sm:gap-x-4"
                   >
                     <span className="self-start pt-1 font-mono text-xs text-fg-muted" aria-hidden="true">

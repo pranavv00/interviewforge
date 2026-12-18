@@ -2,14 +2,15 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, SlidersHorizontal } from "lucide-react";
 import { Button, Card } from "@/components/ui";
-import { useDailyChecks, setCheck } from "@/components/practice/daily";
+import { type useDailyChecks, setCheck } from "@/components/practice/daily";
 import { fieldClass } from "@/components/practice/session";
 import type { Topic } from "@/components/practice/topics";
 import { CONTENT_SECTIONS } from "@/lib/nav";
 import { progressActions, type StudyPlanSettings } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
-export default function Plan({ plan, due, next, studied, focus }: {
+export default function Plan({ plan, due, next, studied, focus, checks }: {
+  checks: ReturnType<typeof useDailyChecks>;
   plan: StudyPlanSettings;
   due: number;
   next?: Topic;
@@ -17,7 +18,6 @@ export default function Plan({ plan, due, next, studied, focus }: {
   focus?: string;
 }) {
   const [editing, setEditing] = useState(false);
-  const checks = useDailyChecks();
   const section = CONTENT_SECTIONS.find(s => s.dir === next?.section);
   const rows = [
     { key: "reviews", label: `${due} ${due === 1 ? "review" : "reviews"} due`, href: "/review", detail: "Recall", done: !due },

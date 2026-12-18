@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, BookmarkPlus, Check, Trash2 } from "lucide-react";
 import { BEHAVIORAL_QUESTIONS } from "@/data/behavioral";
 import { AIError, postJSON, useAIStatus } from "@/lib/ai/client";
-import { useLocalJSON } from "@/lib/use-local";
+import { isStoryList, STORY_KEY, useStoryBank, type SavedStory } from "./storyBank";
 import { progressActions } from "@/lib/progress";
 import { Badge, Button, Card, Eyebrow } from "@/components/ui";
 import { cn, titleize } from "@/lib/utils";
@@ -23,18 +23,7 @@ interface Coaching {
   fitsQuestions: string[];
 }
 
-type SavedStory = { id: string; title: string; questionId?: string; competency?: string; draft: string; score?: number; updated: number };
-
-const KEY = "forge-stories";
 const SCORE_LABEL = ["", "Would hurt you", "Weak", "Solid", "Memorable"];
-
-const EMPTY_STORIES: SavedStory[] = [];
-
-function isStoryList(value: unknown): value is SavedStory[] {
-  return Array.isArray(value) && value.every(s => s && typeof s.id === "string" &&
-    typeof s.title === "string" && typeof s.draft === "string" &&
-    (s.competency === undefined || typeof s.competency === "string"));
-}
 
 const PLACEHOLDER = `Situation: Our checkout service started timing out during a sale…
 Task: I owned the payments integration and had to…
@@ -50,9 +39,10 @@ export default function StoryBuilder() {
   const [level, setLevel] = useState("mid-level");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<AIError | null>(null);
-  const [result, setResult] = useState<Coaching | null>(null);
-  const [stored, setStories] = useLocalJSON(KEY, EMPTY_STORIES);
-  const stories = isStoryList(stored) ? stored : EMPTY_STORIES;
+  const [feedback, setFeedback] = useState<{ draft: string; questionId: string; level: string; result: Coaching } | null>(null);
+  const result = feedback?.draft === draft && feedback.questionId === questionId && feedback.level === level
+    ? feedback.result : null;
+  const [stories, setStories] = useStoryBank();
   const [activeStory, setActiveStory] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -62,11 +52,11 @@ export default function StoryBuilder() {
 
   const persist = async (update: (prev: SavedStory[]) => SavedStory[]) => {
     const write = () => {
-      const current: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+      const current: unknown = JSON.parse(localStorage.getItem(STORY_KEY) ?? "[]");
       return isStoryList(current) && setStories(update(current));
     };
     try {
-      const success = navigator.locks ? await navigator.locks.request(KEY, write) : write();
+      const success = navigator.locks ? await navigator.locks.request(STORY_KEY, write) : write();
       if (success) {
         setError(null);
         return true;
@@ -93,14 +83,14 @@ export default function StoryBuilder() {
     const submittedDraft = draft;
     setLoading(true);
     setError(null);
-    setResult(null);
+    setFeedback(null);
     try {
       const r = await postJSON<Coaching>("/api/ai/story", { draft, question: question?.question ?? "", level });
-      setResult(r);
+      setFeedback({ draft, questionId, level, result: r });
       progressActions.logActivity();
       // Attach the score only to the story that was coached, and only if it still exists unchanged.
       if (submittedId) {
-        await persist((prev) => prev.map((s) => (s.id === submittedId && s.draft === submittedDraft ? { ...s, score: r.score, updated: Date.now() } : s)));
+        await persist((prev) => prev.map((s) => (s.id === submittedId && s.draft === submittedDraft && (s.questionId ?? "") === questionId ? { ...s, score: r.score, updated: Date.now() } : s)));
       }
       requestAnimationFrame(() => document.getElementById("story-result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (e) {
@@ -115,7 +105,7 @@ export default function StoryBuilder() {
     setDraft(s.draft);
     setQuestionId(s.questionId ?? "");
     if (s.competency) setCompetency(s.competency);
-    setResult(null);
+    setFeedback(null);
   };
 
   return (
@@ -132,7 +122,7 @@ export default function StoryBuilder() {
                 type="button"
                 role="tab"
                 aria-selected={competency === c}
-                onClick={() => setCompetency(c)}
+                onClick={() => { if (c !== competency) setQuestionId(""); setCompetency(c); }}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] transition-colors",
                   competency === c ? "border-fg bg-surface text-fg" : "border-line text-fg-muted hover:text-fg",
@@ -174,7 +164,7 @@ export default function StoryBuilder() {
           </div>
           <textarea
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => { setDraft(e.target.value); setSaved(false); }}
             rows={11}
             maxLength={6000}
             aria-label="Your story draft"
@@ -288,7 +278,7 @@ export default function StoryBuilder() {
             </ul>
           )}
           {activeStory && (
-            <button type="button" onClick={() => { setActiveStory(null); setDraft(""); setResult(null); }} className="mt-3 text-[12.5px] text-fg-muted underline underline-offset-2 hover:text-fg">
+            <button type="button" onClick={() => { setActiveStory(null); setDraft(""); setFeedback(null); }} className="mt-3 text-[12.5px] text-fg-muted underline underline-offset-2 hover:text-fg">
               Start a new story
             </button>
           )}
