@@ -182,6 +182,7 @@ function InterviewSession({ params }: { params: URLSearchParams }) {
   );
 
   const begin = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
     setStartedAt(Date.now());
     setCard(null);
     setScoreError(null);
@@ -206,6 +207,7 @@ function InterviewSession({ params }: { params: URLSearchParams }) {
       const result = await postJSON<Scorecard>("/api/ai/scorecard", { track, level, turns });
       setCard(result);
       setPhase("done");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       progressActions.logActivity(2);
       const avg = result.dimensions.length ? result.dimensions.reduce((a, d) => a + d.score, 0) / result.dimensions.length : 0;
       setHistory([{ at: Date.now(), track, level, verdict: result.verdict, avg }, ...history].slice(0, 30));
